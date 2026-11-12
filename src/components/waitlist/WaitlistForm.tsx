@@ -35,7 +35,7 @@ const EXPERIENCE = [
   "More than 5 years",
 ] as const;
 
-export function WaitlistForm() {
+export function WaitlistForm({ submitLabel = "Join the waitlist" }: { submitLabel?: string } = {}) {
   const base = useId();
   const [state, setState] = useState<State>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -179,7 +179,7 @@ export function WaitlistForm() {
           </>
         ) : (
           <>
-            Join the waitlist
+            {submitLabel}
             <ArrowRight aria-hidden="true" size={17} />
           </>
         )}

@@ -1,0 +1,6 @@
+:root{
+ --edg-green:#16C784; --edg-bg:#070B0F; --edg-bg-2:#101820;
+ --edg-text:#F5F7F8; --edg-muted:#A4ADB5; --edg-red:#D63B3B;
+ --edg-gold:#B8860B; --edg-app-bg:#F0EEE9; --edg-app-green:#0D9E6E;
+ --font-ui:'Plus Jakarta Sans',sans-serif; --font-data:'JetBrains Mono',monospace;
+}

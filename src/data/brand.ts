@@ -99,7 +99,14 @@ export const LAUNCH_STATUS_SHORT = "Public launch coming soon";
  */
 export const BRAND_SLOGAN = "Discipline Over Emotion";
 
-export const BRAND_PROMISE = "Not just a journal — a discipline coach.";
+/** PRD v3.0 §1.3 sign-off. */
+export const BRAND_SIGNOFF = "Edgecipline. Trade with discipline.";
+
+/** PRD v3.0 §1.1 one-line definition, verbatim. */
+export const PRODUCT_DEFINITION =
+  "Edgecipline is an AI discipline coach for retail traders. It builds your trading journal from broker screenshots, then shows you — with your own data — what makes you money, what costs you money, and what to do next.";
+
+export const BRAND_PROMISE ="Not just a journal — a discipline coach.";
 
 export const BRAND_ETYMOLOGY =
   "Edgecipline is a coined brand name, a portmanteau of 'Edge' and 'discipline'. It is spelled E-D-G-E-C-I-P-L-I-N-E and is not a misspelling of 'discipline'.";

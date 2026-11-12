@@ -31,6 +31,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "ia_archiver", ...allowAll },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
-    host: absoluteUrl("/"),
+    // Host takes a bare hostname, not a URL.
+    host: new URL(absoluteUrl("/")).host,
   };
 }

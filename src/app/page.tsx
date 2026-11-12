@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 
-import { ReferenceLanding } from "@/components/landing/ReferenceLanding";
-import { steps } from "@/components/landing/HowItWorks";
+import { HomePage } from "@/components/home/HomePage";
 import {
   BRAND_ID,
   BRAND_NAME,
@@ -14,7 +14,7 @@ import {
   jsonLd,
 } from "@/data/brand";
 import { features } from "@/data/features";
-import { homepageFaqItems } from "@/data/faq";
+import { homeFaq, workflowSteps } from "@/data/home";
 
 export const metadata: Metadata = {
   // The home page is the one title that should not take the "| Edgecipline"
@@ -76,14 +76,14 @@ const homeGraph = {
       })),
     },
     /**
-     * The three-step process the page shows under "How It Works", in the
+     * The screenshot-to-journal process the page shows under "How It Works", in the
      * machine-readable form.
      *
      * `HowTo` no longer produces a rich result in Google — that was retired in
      * 2023 — so this is not here for a search appearance. It is here because
      * "how does Edgecipline work" is one of the few questions an answer engine
      * will actually be asked about the product, and a `HowTo` with
-     * three named, ordered steps is the shape that answers it. Each step's
+     * named, ordered steps is the shape that answers it. Each step's
      * text comes from the rendered component, so the two cannot diverge.
      *
      * No `totalTime`, no `estimatedCost`, no `supply`: those values are not
@@ -93,13 +93,13 @@ const homeGraph = {
       "@type": "HowTo",
       "@id": `${absoluteUrl("/")}#how-it-works`,
       name: `How ${BRAND_NAME} works`,
-      description: "A simple process. A powerful shift.",
+      description: "Upload a broker screenshot, review the extracted fields, and save a structured trade.",
       inLanguage: "en-IN",
-      step: steps.map((item, index) => ({
+      step: workflowSteps.map((item, index) => ({
         "@type": "HowToStep",
         position: index + 1,
         name: item.title,
-        text: item.description,
+        text: item.text,
         url: `${absoluteUrl("/")}#how-it-works`,
       })),
     },
@@ -110,9 +110,9 @@ const homeGraph = {
       name: `${BRAND_NAME} frequently asked questions`,
       inLanguage: "en-IN",
       isPartOf: { "@id": `${absoluteUrl("/")}#webpage` },
-      mainEntity: homepageFaqItems.map((item) => ({
+      mainEntity: homeFaq.map((item) => ({
         "@type": "Question",
-        "@id": `${absoluteUrl("/")}#home-${item.id}`,
+        "@id": `${absoluteUrl("/")}#faq-${item.id}`,
         name: item.q,
         acceptedAnswer: { "@type": "Answer", text: item.a },
       })),
@@ -121,10 +121,12 @@ const homeGraph = {
 };
 
 export default function Home() {
+  // The hero laptop's first screen texture — fetch it with the HTML.
+  preload("/home/screens/dashboard.webp", { as: "image", fetchPriority: "high" });
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeGraph) }} />
-      <ReferenceLanding />
+      <HomePage />
     </>
   );
 }

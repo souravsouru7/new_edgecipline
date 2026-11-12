@@ -36,13 +36,13 @@ import "./globals.css";
 // data-reveal motion helpers used by the other routes.
 import "./shell.css";
 import "./motion.css";
-// The landing page's design system: paper + green palette, Doto + Inter type,
-// and the dark theme toggle layer.
+// The paper + green design system used by the shared header/footer chrome and
+// the waitlist dialog, plus the theme toggle layer. (The homepage itself has
+// its own scoped styles in components/home/.)
 import "./reference-landing.css";
 import "./reference-motion.css";
 import "./reference-polish.css";
 import "./reference-theme.css";
-import "./reference-loader.css";
 // Shared chrome (header + footer) and the sitewide paper re-skin, applied to
 // every non-landing route so the whole site reads as one visual system.
 import "./edg-chrome.css";
@@ -300,21 +300,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        {/* Resolve the homepage's light/dark choice before first paint so the
-            theme never flashes. Reads the saved preference, else the OS one,
-            and sets it on <html>; the dark palette in reference-theme.css is
-            keyed off this attribute. Only the homepage (.edg-page) reacts to
-            it, so it is a no-op on every other route. */}
+        {/* Resolve the saved light/dark choice for the shared chrome's theme
+            toggle before first paint so it never flashes. Reads the saved
+            preference, else the OS one, and sets it on <html>. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('edg-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.edgTheme=t;}catch(e){}" +
-              // CSS reads this attribute to lock the viewport. Mutating <html>
-              // is safe because that is the element whose hydration warning is
-              // suppressed; mutating <body style> caused a React mismatch.
-              // A Back/Forward load after the opener has played this session
-              // skips it instead (LandingLoader sets the sessionStorage key).
-              "if(window.location.pathname==='/'){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],s=false;try{s=sessionStorage.getItem('edg-opener-seen')==='1';}catch(e){}if(s&&n&&n.type==='back_forward'){d.dataset.edgOpener='skip';}else{d.dataset.edgLoading='';}}",
+              "try{var t=localStorage.getItem('edg-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.edgTheme=t;}catch(e){}",
+          }}
+        />
+        {/* Some browser extensions (form fillers / download managers) stamp
+            `fdprocessedid` onto every button and input before React hydrates,
+            which React reports as a hydration mismatch. This strips that one
+            attribute as soon as it appears, so the server HTML and the client
+            agree. It touches nothing else and does no work when the extension
+            is absent. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var a='fdprocessedid',s=function(n){n.removeAttribute&&n.removeAttribute(a)};document.querySelectorAll('['+a+']').forEach(s);new MutationObserver(function(l){for(var i=0;i<l.length;i++)s(l[i].target)}).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:[a]})}catch(e){}",
           }}
         />
         {/* rel=me links for entity verification */}
@@ -324,10 +328,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteGraph) }} />
         {children}
         <WaitlistDialog />
-        {/* The dark-navy NeuralLoader was retired: every route now uses the
-            paper landing palette, so a navy intro overlay no longer fits.
-            The landing has its own LandingLoader; other routes load straight
-            into the paper chrome. */}
         {/* Renders nothing; subscribes to the Core Web Vitals the browser
             reports, so the loader's real-world cost is measurable rather than
             argued about. */}
