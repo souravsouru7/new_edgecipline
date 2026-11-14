@@ -1,24 +1,22 @@
 /**
- * /privacy and /terms, taken verbatim from the previous site's copy deck:
- * `edgeclipine/site-content.md` -> "# Privacy Policy" and "# Terms of Service".
+ * /privacy, /terms and /delete-account — the legal documents, as markdown.
  *
  * These policies describe the current product and its confirmed data flow.
  *
- * The bodies are markdown in the same small subset the blog posts use -
- * `##` headings, `- ` lists, paragraphs and `**bold**` - so they render through
- * the same `renderMarkdown` in components/blog/markdown.tsx. That also gives
- * each page a contents rail built from the real headings, with ids that match.
+ * The bodies are a small markdown subset - `##` headings, `- ` lists,
+ * paragraphs and `**bold**` - rendered by components/legal/markdown.tsx, which
+ * also builds each page's contents rail from the real headings.
  *
  * Two things to keep in mind when these change:
  *   * `updated` is the date shown on the page and used as `dateModified` in
- *     the schema. It is the deck's own date, not today's - moving it is an
- *     editorial act, so it is not derived automatically.
+ *     the schema. Moving it is an editorial act, so it is not derived
+ *     automatically.
  *   * Processor, retention, subscription, and access facts must be updated
  *     here whenever the implementation changes.
  */
 
 export type LegalDoc = {
-  slug: "privacy" | "terms";
+  slug: "privacy" | "terms" | "delete-account";
   title: string;
   /** Short label for the page eyebrow. */
   eyebrow: string;
@@ -34,12 +32,12 @@ export const privacyPolicy: LegalDoc = {
   slug: "privacy",
   title: "Privacy Policy",
   eyebrow: "Legal",
-  updated: "October 2026",
+  updated: "November 2026",
   description:
     "How Edgecipline collects, uses and safeguards account, trade, screenshot, waitlist and contact data, including retention, deletion, service providers and your rights.",
   body: `## 1. Introduction
 
-Welcome to Edgecipline ("Edgecipline", "we", "our", or "us"). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, retain, and delete information when you visit https://www.edgecipline.com, request an invitation, register, or use the Edgecipline web or Android product.
+Welcome to Edgecipline ("Edgecipline", "we", "our", or "us"). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, retain, and delete information when you visit https://www.edgecipline.com, request an invitation, register, or use the Edgecipline web, Android or iOS product.
 
 Registration is open, while product access is currently invite-only.
 
@@ -47,7 +45,7 @@ Registration is open, while product access is currently invite-only.
 
 **Invitation and waitlist data:** When you request access, we collect your name, email address, optional phone number, and trading experience level so we can manage your request and contact you about access.
 
-**Account data:** When you register, we collect information needed to authenticate and manage your account, such as your email address, profile preferences, market mode, trial status, and subscription status.
+**Account data:** When you register, we collect information needed to authenticate and manage your account, such as your email address, profile preferences, market mode, and subscription status.
 
 **Trade and product data:** When you use Edgecipline, we process the trade details, journal entries, setup rules, checklist responses, psychology tags, reflections, reports, coaching history, and related analytics you choose to provide or generate.
 
@@ -67,7 +65,7 @@ We use the information we collect to:
 - Provide and secure your Edgecipline account
 - Extract trade information from screenshots and maintain your journal
 - Generate your requested analytics, reports, coaching, missions, and Trading DNA
-- Process trials, subscriptions, and payments
+- Process subscriptions and payments
 - Deliver service notifications according to your preferences
 - Respond to your contact form inquiries
 - Diagnose errors and improve product reliability
@@ -89,7 +87,9 @@ We use the following third-party services that may process your data:
 - Cloudinary — Uploaded screenshot storage and delivery
 - Firebase — Waitlist and contact-form storage, authentication, and Android push notifications
 - Google Gemini and Google Cloud Vision — Screenshot extraction and requested AI features
-- Razorpay — Subscription payment processing
+- Razorpay — Subscription payment processing on the web
+- Google Play Billing — Subscription payment processing in the Android app
+- Apple In-App Purchase — Subscription payment processing in the iOS app
 - Resend — Transactional email delivery
 - Sentry — Product error monitoring and diagnostics
 
@@ -136,7 +136,7 @@ export const termsOfService: LegalDoc = {
   slug: "terms",
   title: "Terms of Service",
   eyebrow: "Legal",
-  updated: "October 2026",
+  updated: "November 2026",
   description:
     "The terms governing use of Edgecipline, including the trading risk disclaimer, waitlist terms, acceptable use, intellectual property and limitation of liability.",
   body: `## Important Risk Disclaimer
@@ -158,7 +158,7 @@ Edgecipline is an AI-powered trading journal and behavioral analytics platform. 
 - Track trading history, behavioral patterns, and performance analytics
 - Receive personalized AI coaching reports
 
-The product is complete on web and Android. An iOS release is planned for the future. Access, features, and availability may still change as the invite-only product is improved.
+The product is complete on web and Android, and the iOS app is in development. Access, features, and availability may still change before and after the public launch.
 
 ## 3. Financial & Trading Disclaimer
 
@@ -201,7 +201,7 @@ The Edgecipline name and logo are trademarks of Edgecipline Private Limited. You
 
 ## 7. Subscriptions & Refunds
 
-New accounts receive a 7-day premium trial. After the trial, a free account is limited to two saved trades. Paid plans, prices, billing periods, and included features are shown on the Pricing page and during checkout. Payments are processed through Razorpay.
+A free account is limited to two saved trades per market (Forex and Indian), shared between screenshot uploads and manual entries, and five AI Coach questions per week. Paid plans, prices, billing periods, and included features are shown on the Pricing page and during checkout. Payments are processed through Razorpay on the web, Google Play Billing on Android, and Apple In-App Purchase on iOS; store subscriptions are managed and cancelled through Google Play or your Apple ID settings.
 
 For current cancellation and refund terms, review the information shown during checkout or contact support@edgecipline.com before subscribing.
 
@@ -227,11 +227,52 @@ Edgecipline Private Limited
 Email: support@edgecipline.com`,
 };
 
-export const legalDocs: readonly LegalDoc[] = [privacyPolicy, termsOfService];
+/**
+ * /delete-account — the public account-deletion page (a Google Play
+ * requirement), from PRD v3.0 §9.1 and §11.9.
+ */
+export const accountDeletion: LegalDoc = {
+  slug: "delete-account",
+  title: "Account Deletion",
+  eyebrow: "Your data",
+  updated: "November 2026",
+  description:
+    "How to permanently delete your Edgecipline account and its data from the web, Android or iOS app, what is removed, and what is kept for legal reasons.",
+  body: `You can permanently delete your Edgecipline account and the data associated with it at any time, from inside the app on the web, Android or iOS. Deletion cannot be undone.
 
-export function getLegalDoc(slug: string): LegalDoc | undefined {
-  return legalDocs.find((doc) => doc.slug === slug);
-}
+## How to delete your account
+
+1. Sign in to Edgecipline.
+2. Open **Settings**.
+3. Choose **Delete account** and confirm.
+
+On iOS, if your account is linked to Sign in with Apple, you will be asked to confirm with Apple so that Edgecipline's access to your Apple ID is revoked as well.
+
+If you can no longer sign in, email support@edgecipline.com from the address on your account and we will help you.
+
+## What is deleted
+
+- Your account and sign-in access — all sessions are signed out immediately
+- Every trade in your Forex and Indian journals, including uploaded screenshots and extracted OCR data
+- Setups, checklists and checklist history
+- Analytics, insights, Trading DNA reports, weekly reports and reflections
+- AI Coach conversations, missions, streaks and notifications
+
+## What is kept
+
+- **Payment records** — records of payments and payment notifications are kept where the law requires it.
+- **Store subscription records** — Google Play and App Store subscription records are detached from your account, not reused, so a subscription cannot be attached to someone else.
+
+## Subscriptions are not cancelled automatically
+
+Deleting your account does **not** cancel a Google Play or App Store subscription. Cancel it in Google Play or in your Apple ID settings so you are not charged again.
+
+## Questions
+
+Email support@edgecipline.com, or see the Privacy Policy for how your data is handled.`,
+};
+
+export const legalDocs: readonly LegalDoc[] = [privacyPolicy, termsOfService, accountDeletion];
 
 /**
  * "January 2026" → "2026-01-01".

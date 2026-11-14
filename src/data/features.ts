@@ -1,359 +1,422 @@
 /**
- * The /features content, transcribed verbatim from the supplied kit:
- * `Edgecipline_Premium_Features_Page_Prompt_Assets/Edgecipline_Premium_Features_Page_Kit/docs/SOURCE_FEATURE_CONTENT.md`
+ * /features content — Blueprint §4 "Complete current feature inventory",
+ * organised into the six product pillars, with every fact taken from PRD v3.0
+ * §9. Each feature answers the Blueprint's four questions: what it does, how
+ * it works, the problem it addresses and how it helps the trader.
  *
- * Nothing here is paraphrased, shortened or embellished: the page is a
- * presentation layer over this file, so the copy stays the single source of
- * truth and the owner can diff it against the source document.
- *
- * The `id` of each feature is a published deep link (`/features#screenshot`
- * and friends) and must not be renamed.
+ * Claim rules (Blueprint §8): no signals or predictions, no guaranteed
+ * outcomes, no invented numbers. Not listed because not shipped: discipline
+ * ranking (a proposal) and direct broker sync.
  */
 
-/** The four narrative groups, in source order. */
-export type GroupId = "capture" | "understand" | "habits" | "consistent";
+import type { FeatureDetail } from "@/components/site/blocks";
+import { hero, pillars, tourStops, workflowScreens, type Screen } from "./home";
 
-/**
- * Anchor id of each feature. Doubles as the key for its visual treatment —
- * one per feature on purpose, since the brief asks for variety rather than
- * fourteen identical two-column cards.
- */
-export type FeatureId =
-  | "screenshot"
-  | "dual-market"
-  | "journal"
-  | "trading-dna"
-  | "psychology"
-  | "risk-patterns"
-  | "self-awareness"
-  | "analytics"
-  | "missions"
-  | "ai-coach"
-  | "reports"
-  | "checklists"
-  | "android"
-  | "performance-review";
+const tour = (id: string) => tourStops.find((t) => t.id === id)?.screen ?? null;
+const SCREENS = {
+  upload: workflowScreens.upload,
+  journal: tour("journal"),
+  dashboard: hero.screen,
+  analytics: tour("analytics"),
+  psychologyCost: tour("psychology"),
+  hub: pillars.find((p) => p.id === "coaching")?.screen ?? null,
+  coach: tour("coach"),
+  dna: tour("dna"),
+} satisfies Record<string, Screen | null>;
 
-export type Feature = {
-  /** Two-digit index as shown in the source. */
-  number: string;
-  /** Anchor id — a published deep link. */
-  id: FeatureId;
-  title: string;
-  tagline: string;
-  problem: string;
-  solution: string;
-  /** The source's "What you get" bullets. */
-  benefits: readonly string[];
-  group: GroupId;
-  /** Extra search terms for the explorer, beyond the title itself. */
-  keywords: readonly string[];
-  /** Slug of a related blog article, linked under the benefits. */
-  article?: string;
+export type FeaturePillar = {
+  id: string;
+  letter: string;
+  icon: string;
+  name: string;
+  promise: string;
+  what: string;
+  how: string;
+  why: string;
+  features: readonly FeatureDetail[];
 };
 
-export type Group = {
-  id: GroupId;
-  /** Group heading, as specified in the brief. */
-  title: string;
-  /** One editorial line introducing the group. Written for the page. */
-  intro: string;
-};
-
-export const groups: readonly Group[] = [
+export const featurePillars: readonly FeaturePillar[] = [
   {
     id: "capture",
-    title: "Capture your trades",
-    intro: "Getting the data in has to be effortless, or the habit never survives week one.",
-  },
-  {
-    id: "understand",
-    title: "Understand your patterns",
-    intro: "Once the history exists, the behaviour inside it can be measured — and priced.",
-  },
-  {
-    id: "habits",
-    title: "Build better habits",
-    intro: "Knowing the pattern is not the same as changing it. This is the part that changes it.",
-  },
-  {
-    id: "consistent",
-    title: "Stay consistent anywhere",
-    intro: "On the phone you actually trade from, and over the months that actually matter.",
-  },
-] as const;
-
-/** The real waitlist target already on the site: the final CTA on the home page. */
-export const WAITLIST_HREF = "/#waitlist";
-
-export const features: readonly Feature[] = [
-  {
-    number: "01",
-    id: "screenshot",
-    article: "ai-in-trading-journals",
-    title: "AI Screenshot Extraction",
-    tagline: "Screenshot, review, save.",
-    problem:
-      "Typing every trade into a spreadsheet or form is slow, and a slow routine is easy to abandon before the habit forms.",
-    solution:
-      "Take a screenshot of your trade terminal after any trade. Edgecipline’s AI reads it and extracts details such as pair, direction, entry, exit, P&L, lot size and time. You review and correct the details before saving, and add your own psychology notes.",
-    benefits: [
-      "Works with screenshots from Forex platforms and Indian brokers",
-      "Extracts single or multiple trades from one screenshot",
-      "Supports MT5, NIFTY, BANKNIFTY, options and equity",
-      "Review and correct every extracted field before saving",
+    letter: "A",
+    icon: "journal",
+    name: "Capture every trade",
+    promise: "Reduce journaling friction and create structured records.",
+    what: "Turns broker screenshots — or a quick manual entry — into complete trade records with psychology attached.",
+    how: "OCR and AI extract the fields, you review and correct them, then save.",
+    why: "Every later insight depends on a complete, consistent record.",
+    features: [
+      {
+        id: "screenshot-extraction",
+        name: "Screenshot-to-trade extraction",
+        what: "Upload a screenshot of your broker's trade history and Edgecipline extracts the trade for you.",
+        how: "You preview the image and confirm it is a trade screenshot; OCR and AI then read it. Progress shows as uploading, queued, processing, completed or failed. In Indian Market mode you pick your broker first so extraction reads the right layout.",
+        problem: "Typing every field after every trade is slow and repetitive — the main reason journals get abandoned.",
+        benefit: "Recording a trade takes a screenshot instead of a form, so keeping a complete journal becomes realistic.",
+        screen: SCREENS.upload,
+      },
+      {
+        id: "multi-trade",
+        name: "Multi-trade extraction",
+        what: "One screenshot that contains several trades becomes several journal entries.",
+        how: "Each trade found in the image is extracted as its own record for you to review.",
+        problem: "Active traders close many positions a day; one upload per trade would recreate the friction.",
+        benefit: "A day of executions can be recorded from a single history screenshot.",
+      },
+      {
+        id: "review-before-save",
+        name: "Review before save",
+        what: "Every extracted field is shown to you, with a confidence score, before anything is saved.",
+        how: "Correct any field you need to, then save. Images that are not trade screenshots are rejected without saving anything or using your quota, and a failed extraction never uses quota either.",
+        problem: "Automatic extraction is only useful if you can trust the record it produces.",
+        benefit: "You stay in control of record accuracy — the journal holds what you confirmed.",
+      },
+      {
+        id: "manual-entry",
+        name: "Manual trade entry",
+        what: "Type a trade in when there is no screenshot.",
+        how: "The manual form records the same trade fields, psychology fields and setup checklist as an extracted trade.",
+        problem: "Not every trade has a convenient screenshot.",
+        benefit: "No trade has to be left out of the journal.",
+      },
+      {
+        id: "trade-fields",
+        name: "Complete trade fields",
+        what: "Instrument, buy/sell, size, entry, exit, stop loss, take profit, P&L, commission, swap, date, session, strategy, notes and risk:reward.",
+        how: "Fields are filled by extraction or by hand and stay editable after saving. Indian mode adds segment, option type, strike, expiry, lot size, brokerage, STT and taxes.",
+        problem: "Records that only hold P&L cannot explain where results came from.",
+        benefit: "Creates records that can later be analysed by session, strategy, instrument and risk.",
+      },
+      {
+        id: "psychology-fields",
+        name: "Psychology fields",
+        what: "Entry basis (plan, emotion or impulsive), mood 1–5, confidence 1–5, emotion tags, mistake tag, lesson, would-retake and self-rated quality.",
+        how: "Captured on the trade itself, next to the numbers, so each outcome carries the decision and mindset behind it.",
+        problem: "Most journals record what happened, not why you took the trade.",
+        benefit: "Connects outcome to decision — the raw material for every psychology insight.",
+      },
+      {
+        id: "journal",
+        name: "Trade journal management",
+        what: "Your trade log, newest first, with search, filters, trade detail, edit, delete and restore.",
+        how: "Search by symbol; filter by direction, date, result, strategy and session. Header totals cover the whole filtered period. Deleted trades can be restored, and analytics update right away.",
+        problem: "A journal that is hard to search or correct stops being trusted.",
+        benefit: "Keeps your trading history organised and correct.",
+        screen: SCREENS.journal,
+      },
     ],
-    group: "capture",
-    keywords: ["ocr", "gemini", "vision", "import", "upload", "extraction", "terminal"],
   },
   {
-    number: "02",
-    id: "dual-market",
-    article: "nifty-banknifty-trading-psychology",
-    title: "Forex & Indian Market Modes",
-    tagline: "Built for two markets, not a generic one.",
-    problem:
-      "Forex pip math and Indian F&O fields like strike price, expiry and lot size need different handling, and mixing them in one generic journal makes both harder to review.",
-    solution:
-      "Edgecipline runs two dedicated modes — Forex (MT5) and Indian Market (NIFTY, BANKNIFTY, options, intraday equity) — each with its own journal, analytics, currency labels, and screenshot extraction tuned to that market’s brokers.",
-    benefits: [
-      "Separate Forex and Indian market journals and analytics",
-      "Choose your broker for Indian screenshots so the AI reads them correctly",
-      "Zerodha, Upstox, Angel One, Dhan, Groww, Fyers, 5paisa, and more",
-      "Pips vs. rupees, lots vs. lot size — labels adapt automatically",
+    id: "process",
+    letter: "B",
+    icon: "checklist",
+    name: "Build your trading process",
+    promise: "Turn a trading idea into a repeatable set of rules.",
+    what: "Defines what qualifies as your setup, then measures how closely each trade followed it.",
+    how: "Build setups, tick rules before entering, and every trade gets a setup score.",
+    why: "Execution quality becomes something you can measure rather than remember.",
+    features: [
+      {
+        id: "setup-builder",
+        name: "Setup Builder",
+        what: "Create the setups you trade, for each market, as a list of rules.",
+        how: "Start from Breakout, Pullback or Reversal templates or from scratch. Up to 50 setups per market with up to 20 rules each.",
+        problem: "A strategy that only lives in your head is easy to bend in the moment.",
+        benefit: "Helps define, in writing, what qualifies as a trade for you.",
+        pendingScreen: true,
+      },
+      {
+        id: "setup-images",
+        name: "Setup reference images",
+        what: "Attach example chart images to a setup.",
+        how: "Reference images sit with the setup's rules, so the picture and the checklist are in one place.",
+        problem: "Rules written in words can be hard to recognise on a live chart.",
+        benefit: "Makes the intended setup easier to recognise.",
+      },
+      {
+        id: "setup-score",
+        name: "Setup scoring",
+        what: "The percentage of a setup's rules you followed on a trade.",
+        how: "Pick a saved setup in the trade form and tick the rules you followed. Each trade keeps a copy of the rules it was scored on, so editing a setup never rewrites history.",
+        problem: "“I mostly followed my plan” cannot be checked.",
+        benefit: "Makes execution quality measurable, trade by trade.",
+      },
+      {
+        id: "pre-trade-checklist",
+        name: "Pre-trade checklist",
+        what: "Review your rules before entering and receive a confidence grade — A+, Moderate or Low.",
+        how: "Tick the rules that are met right now. On Android the checklist can live in a notification you tick from the shade.",
+        problem: "Entries are often decided before the rules are checked.",
+        benefit: "Encourages preparation before execution.",
+      },
+      {
+        id: "psychology-checklist",
+        name: "Psychology checklist",
+        what: "A flowchart and problem grid for Impulse, Fear, Revenge, Overconfidence, Overtrading and Loss Aversion.",
+        how: "Work through the emotional warning signs alongside your setup rules.",
+        problem: "Emotional states rarely announce themselves while you are in them.",
+        benefit: "Helps identify emotional warning signs before they become trades.",
+      },
+      {
+        id: "checklist-history",
+        name: "Checklist history and reminders",
+        what: "Every completed checklist is stored; a reminder can prompt you at a chosen time.",
+        how: "Set a reminder for every day or weekdays. Reminders are delivered natively on Android and iOS; on the web the setting is saved.",
+        problem: "Habits that are not recorded are hard to keep.",
+        benefit: "Makes your preparation habit visible over time.",
+      },
     ],
-    group: "capture",
-    keywords: ["forex", "india", "nifty", "banknifty", "options", "pips", "rupees", "broker", "f&o"],
   },
   {
-    number: "03",
-    id: "journal",
-    article: "how-to-build-a-trading-journal-habit",
-    title: "Trading Journal",
-    tagline: "Your trading history, organized.",
-    problem:
-      "Most traders have scattered trade records — some on a broker console, some on a spreadsheet, some in chat screenshots. There’s no single source of truth.",
-    solution:
-      "Edgecipline becomes your single trading history. Every trade, with full context — setup tags, emotional state, rule adherence, and behavioral notes — all searchable and organized.",
-    benefits: [
-      "Your trade history in one place",
-      "Filter by date, instrument, setup, session and result",
-      "Attach setup tags and psychology notes",
-      "Searchable, and kept when a paid plan ends",
+    id: "performance",
+    letter: "C",
+    icon: "analytics",
+    name: "Understand your performance",
+    promise: "Use recorded trades to see where results come from.",
+    what: "Breaks results down by instrument, strategy, session, time and risk.",
+    how: "A dashboard and analytics sections are calculated from your saved trades and refresh when trades change.",
+    why: "You compare choices against your own history instead of a feeling.",
+    features: [
+      {
+        id: "dashboard",
+        name: "Dashboard",
+        what: "Total trades, win rate, net P&L, journal streak, equity curve, today's intelligence, an AI coach snapshot and quick actions.",
+        how: "The dashboard summarises your active market. Quick actions log a trade, upload a screenshot, run a checklist or open a report.",
+        problem: "Without a summary, the journal is just a list.",
+        benefit: "Provides a high-level view of your trading activity in one place.",
+        screen: SCREENS.dashboard,
+      },
+      {
+        id: "performance-overview",
+        name: "Performance overview",
+        what: "Wins, losses, profit, average trade and weekly P&L.",
+        how: "Calculated from your saved trades; refreshed when trades are added, edited or deleted.",
+        problem: "Memory over-weights big wins and big losses.",
+        benefit: "Shows overall performance as it actually is.",
+        screen: SCREENS.analytics,
+      },
+      {
+        id: "instrument-strategy",
+        name: "Instrument and strategy analysis",
+        what: "Best and worst pairs or instruments, and a strategy league.",
+        how: "Results are grouped by the instrument and strategy recorded on each trade.",
+        problem: "Traders often keep trading what feels familiar rather than what works for them.",
+        benefit: "Helps compare historical performance across your choices.",
+      },
+      {
+        id: "session-time",
+        name: "Session and time analysis",
+        what: "Performance by trading session and time of day.",
+        how: "Uses the session and time on each trade.",
+        problem: "Performance can differ sharply between sessions without you noticing.",
+        benefit: "Helps investigate when your performance is stronger or weaker.",
+      },
+      {
+        id: "risk-drawdown",
+        name: "Risk:reward, calendar P&L and drawdown",
+        what: "Risk:reward distribution, a calendar of P&L and drawdown.",
+        how: "Built from the entries, exits, stops and targets you recorded.",
+        problem: "Risk taken is easy to forget once a trade is closed.",
+        benefit: "Makes risk and equity changes easier to understand.",
+      },
+      {
+        id: "mistakes-patterns",
+        name: "Mistake and pattern analytics",
+        what: "Your most repeated mistakes and their cost, and patterns across streak, session, day, mood and setup score.",
+        how: "Uses the mistake tags, psychology fields and setup scores on your trades.",
+        problem: "The same mistake can repeat for months before it is recognised.",
+        benefit: "Helps identify recurring areas to review.",
+      },
+      {
+        id: "indian-costs",
+        name: "Indian market cost breakdown",
+        what: "Indian analytics add a P&L breakdown including brokerage, STT and taxes.",
+        how: "Costs recorded on Indian trades are shown alongside results.",
+        problem: "Charges can quietly change what a strategy really returns.",
+        benefit: "Shows trading costs alongside results.",
+      },
     ],
-    group: "capture",
-    keywords: ["history", "search", "filter", "tags", "notes", "export"],
   },
   {
-    number: "04",
-    id: "trading-dna",
-    article: "what-is-trading-dna",
-    title: "Trading DNA & Pattern Detection",
-    tagline: "Find the conditions where you trade best.",
-    problem:
-      "Your results may differ by session, setup, mood and instrument, but those differences are hard to see without organized records.",
-    solution:
-      "Trading DNA analyzes your trades by session, mood, setup and instrument to show your strengths, your weaknesses, your best setup and your best session. Pattern detection looks for habits such as losing after a win, overtrading or tilt. Insights unlock as enough trades are recorded.",
-    benefits: [
-      "Session, mood, setup and instrument breakdown of your results",
-      "Strengths, weaknesses, best setup and best session",
-      "Shareable Trading DNA card",
-      "Insights unlock as your trade history grows",
-    ],
-    group: "understand",
-    keywords: ["edge", "session", "mood", "setup", "pattern", "london", "breakout", "dna"],
-  },
-  {
-    number: "05",
     id: "psychology",
-    title: "Psychology Cost Calculator",
-    tagline: "The P&L behind each emotion you tag.",
-    problem:
-      "You may suspect emotional trading is hurting your results, but without data it is hard to know which emotions matter. ‘I trade emotionally sometimes’ is not actionable.",
-    solution:
-      "Tag each trade with your emotional state: calm, confident, anxious, revenge, FOMO, greed. Edgecipline groups your trades by emotion and mistake tag and totals the P&L of each group, so you can see what trades taken in each state have produced. It shows outcomes for your tagged trades; it does not prove that an emotion caused them.",
-    benefits: [
-      "Win rate and total P&L by emotion tag",
-      "P&L by mistake tag, such as no stop loss or chased price",
-      "Flags trades that look like revenge trading",
-      "How mood, confidence and emotions relate to your results",
+    letter: "D",
+    icon: "psychology",
+    name: "Understand your psychology",
+    promise: "Connect behaviour and mindset with recorded outcomes.",
+    what: "Relates mood, confidence, emotions and broken rules to the results you recorded.",
+    how: "Psychology fields on each trade feed analytics, a timeline, Psychology Cost and tilt detection.",
+    why: "The cost of a behaviour becomes visible in your own records.",
+    features: [
+      {
+        id: "psychology-analytics",
+        name: "Psychology analytics",
+        what: "How mood, confidence and emotions relate to your results.",
+        how: "Compares outcomes across the psychology fields you recorded on each trade.",
+        problem: "Feelings about trades are vivid; their effect on results is not.",
+        benefit: "Helps investigate behavioural influences on your trading.",
+      },
+      {
+        id: "psychology-timeline",
+        name: "Psychology timeline",
+        what: "A day-by-day and week-by-week view of your mindset, with a growth summary.",
+        how: "Plots the psychology data from your trades and reflections over time.",
+        problem: "Changes in mindset are hard to see from inside them.",
+        benefit: "Makes changes in mindset easier to review.",
+      },
+      {
+        id: "psychology-cost",
+        name: "Psychology Cost",
+        what: "Tracks the money associated with FOMO, revenge, fear, greed and broken rules in your recorded trades.",
+        how: "Adds up the P&L lost on trades tagged with each emotion, mistake or rule violation, and shows a 0–100 cost score with your top three leaks. It unlocks at about 10 tagged trades.",
+        problem: "“What do my emotions cost me?” usually has no answer.",
+        benefit: "Makes the impact of behaviour visible in your own recorded data.",
+        screen: SCREENS.psychologyCost,
+      },
+      {
+        id: "revenge-tilt",
+        name: "Revenge and tilt detection",
+        what: "Flags revenge-trading and tilt patterns.",
+        how: "Tilt is flagged after three losses in a row; revenge trading after three losses within four hours. A smart coach alert can warn you when it happens.",
+        problem: "Tilt is hardest to recognise while it is happening.",
+        benefit: "Makes potentially destructive patterns easier to notice.",
+      },
+      {
+        id: "self-awareness",
+        name: "Self-awareness score",
+        what: "Compares how you rated your own trades with how the system rated them.",
+        how: "Your Great / Average / Poor rating on each trade is compared with a system score built from setup adherence, entry basis, emotion, would-retake and confidence. It unlocks at about 15 rated trades.",
+        problem: "Most traders over- or under-rate their own execution.",
+        benefit: "Encourages more objective self-review.",
+      },
+      {
+        id: "discipline-score",
+        name: "Discipline score and trend",
+        what: "A discipline score, its trend and your strongest habit, for both markets.",
+        how: "Shown on the Discipline page for each market, alongside the trend over time.",
+        problem: "Discipline is usually judged by P&L, which mixes luck with process.",
+        benefit: "Helps you monitor consistency in process, not just outcome.",
+      },
     ],
-    group: "understand",
-    keywords: ["emotion", "fomo", "revenge", "greed", "cost", "mistake", "calm", "anxious"],
   },
   {
-    number: "06",
-    id: "risk-patterns",
-    article: "risk-management-for-retail-traders",
-    title: "Risk Pattern Detection",
-    tagline: "Spot risky patterns in your trading history.",
-    problem:
-      "A single bad trade isn’t a pattern. But repeated losses on the same day of the week, or trading more after a loss, are patterns that are easy to miss until they have cost you.",
-    solution:
-      "Edgecipline looks through your trade history for patterns such as losing after a win, overtrading and tilt, and warns when your trades look like revenge trading. The AI coach feed suggests next actions for you to review.",
-    benefits: [
-      "Tilt and revenge-trading detection",
-      "Session and time-of-day analysis",
-      "Overtrading and losing-after-a-win patterns",
-      "Coaching cues and next actions to review",
+    id: "coaching",
+    letter: "E",
+    icon: "coach",
+    name: "Get personalised coaching",
+    promise: "Turn the journal into answers and improvement priorities.",
+    what: "Organises your journal into answers, ranked insights, a Trading DNA report and a coach you can question.",
+    how: "Insights come from your recorded data. Where there is not enough yet, a module says how much more it needs.",
+    why: "The journal becomes easier to interpret — and every answer ends in an action.",
+    features: [
+      {
+        id: "intelligence-hub",
+        name: "Intelligence Hub",
+        what: "Five questions, answered from your journal: What makes me money? What costs me money? What should I improve? How am I evolving? What should I do now?",
+        how: "Each answer is built from your trades, analytics and psychology data. Modules without enough data show a locked state that says what is needed.",
+        problem: "Analytics pages answer many questions — but not always the one you have.",
+        benefit: "Makes the journal easier to interpret.",
+        screen: SCREENS.hub,
+      },
+      {
+        id: "ai-coach-feed",
+        name: "AI Coach insights feed",
+        what: "5–15 ranked insights about your trading.",
+        how: "Rule-based generators read your recorded trades and rank insights by impact. Insights based on fewer than five trades are filtered out — a mix of problems and strengths, with no duplicate topics.",
+        problem: "It is hard to know which of many numbers matters most.",
+        benefit: "Surfaces notable patterns and possible next actions.",
+      },
+      {
+        id: "trading-dna",
+        name: "Trading DNA report",
+        what: "An AI report of your strengths, weaknesses, best setup and session, and risk style.",
+        how: "Choose a 30, 90 or 365-day window. It is generated in the background, can be regenerated once every 24 hours, and includes a quarterly comparison. You can share a Trading DNA card.",
+        problem: "Your trading identity is spread across hundreds of records.",
+        benefit: "Helps you understand your strengths, weaknesses and risk style in one place.",
+        screen: SCREENS.dna,
+      },
+      {
+        id: "coach-chat",
+        name: "AI Coach Chat",
+        what: "Ask questions about your own trading and get streaming answers.",
+        how: "Answers are grounded in your last 20 trades, streaks, recent reflections, latest weekly report, analytics, psychology and DNA. Start from an insight, a trade, a reflection or a report — or ask freely. Free plan: 5 questions per week; a question is not counted if the answer fails.",
+        problem: "Generic trading advice does not know your trades.",
+        benefit: "Lets you ask questions about your own recorded trading. Answers never invent numbers, never give signals, and end with one concrete action.",
+        screen: SCREENS.coach,
+      },
     ],
-    group: "understand",
-    keywords: ["risk", "tilt", "spiral", "loss", "cluster", "sizing", "rules", "monday"],
   },
   {
-    number: "07",
-    id: "self-awareness",
-    title: "Self-Awareness Score",
-    tagline: "How well do you actually know yourself?",
-    problem:
-      "It is easy to remember trades as better planned than they were, and that gap between self-image and behavior is hard to see without records.",
-    solution:
-      "After each trade you can record your entry basis, your mood, a lesson and whether you would retake it. The Self-Awareness Score measures how honestly and completely you record your psychology, and your setup score shows how many of your own rules you followed.",
-    benefits: [
-      "A score based on how completely you record your psychology",
-      "Would-retake and lesson fields on every trade",
-      "Setup score: the share of your rules you followed",
-      "Rule-following shown alongside your results",
+    id: "discipline",
+    letter: "F",
+    icon: "reflection",
+    name: "Build lasting discipline",
+    promise: "Make review and consistency part of the trading routine.",
+    what: "Turns improvement into small daily and weekly routines you can track.",
+    how: "Missions, streaks, a morning focus, an evening check-in and a weekly report keep useful habits visible.",
+    why: "Consistency in process is easier to build when it is measured.",
+    features: [
+      {
+        id: "missions",
+        name: "Missions",
+        what: "Goals across risk, discipline, psychology, journaling and strategy — for example Stop Loss on Every Trade, No Revenge Trades or a 14-day journal streak.",
+        how: "Up to three missions at a time. Progress updates automatically from your trades, reflections and weekly reports; recommendations target your weakest area. Some missions require Pro.",
+        problem: "“Be more disciplined” is not something you can practise.",
+        benefit: "Turns improvement into specific, trackable behaviours.",
+      },
+      {
+        id: "streaks",
+        name: "Journal, checklist and rule streaks",
+        what: "Three streaks: logging a trade or “No Trade Today”; using the checklist on trading days; and consecutive trades at or above your setup-score threshold.",
+        how: "Milestones run from 3 to 365. A streak of 7 or more that misses exactly one day can be recovered, at most once every 30 days. Reminders never shame you.",
+        problem: "Win streaks reward outcomes, not process.",
+        benefit: "Rewards consistent journaling, preparation and rule adherence.",
+      },
+      {
+        id: "reflection",
+        name: "Evening reflection",
+        what: "A 30-second check-in: did you follow your plan, your mood and confidence, would you repeat the day, and one improvement.",
+        how: "An AI line responds to your note. It can be skipped.",
+        problem: "Days end without the lesson being written down.",
+        benefit: "Encourages a short review of every trading day.",
+      },
+      {
+        id: "weekly-report",
+        name: "Weekly report",
+        what: "A performance breakdown, a psychology read and a next-week checklist.",
+        how: "Generated each week, or on demand. Any placeholder AI output is visibly labelled.",
+        problem: "Weekly reviews are easy to postpone indefinitely.",
+        benefit: "Creates a structured weekly review.",
+      },
+      {
+        id: "morning-mentor",
+        name: "Morning Mentor",
+        what: "A 07:00 IST message that sets a focus for the day.",
+        how: "Delivered as a notification and kept in your inbox.",
+        problem: "Sessions often start without a behavioural priority.",
+        benefit: "Helps you start the day with one thing to focus on.",
+      },
+      {
+        id: "notifications",
+        name: "Notifications and reminders",
+        what: "Session, reflection, streak, weekly report, mentor and mission reminders, with an inbox and preferences.",
+        how: "Turn each category on or off, with quiet hours (22:00–07:00 IST by default). Smart coach alerts flag things like a trade without a stop loss, a low setup score or a repeated mistake. Push on Android and iOS.",
+        problem: "Good routines are forgotten on busy days.",
+        benefit: "Keeps useful routines visible.",
+      },
     ],
-    group: "understand",
-    keywords: ["calibration", "review", "discipline", "adherence", "self-image", "process"],
   },
-  {
-    number: "08",
-    id: "analytics",
-    title: "Behavior & Performance Analytics",
-    tagline: "The numbers behind your trading.",
-    problem:
-      "Broker consoles show P&L and basic stats, but they rarely show win rate by setup, performance by session, or how your discipline lines up with your results.",
-    solution:
-      "Edgecipline’s analytics cover setup and strategy performance, session and time-of-day results, best and worst instruments, risk:reward, drawdowns, weekly P&L and a calendar of green and red days. Analytics are cached so pages open quickly.",
-    benefits: [
-      "Win rate and P&L by setup, session, and instrument",
-      "Drawdown view of your losing periods",
-      "Calendar P&L heatmap and equity curve",
-      "Risk:reward breakdown and weekly P&L",
-    ],
-    group: "understand",
-    keywords: ["analytics", "drawdown", "sharpe", "profit factor", "heatmap", "equity", "r:r"],
-  },
-  {
-    number: "09",
-    id: "missions",
-    title: "Missions & Streaks",
-    tagline: "Small goals that build consistency.",
-    problem:
-      "Knowing what to fix and actually building the habit are two different problems. Most traders know their weaknesses and still don’t change their behavior day to day.",
-    solution:
-      "Edgecipline recommends missions that fit your current weaknesses, such as going a set period without revenge trades, and tracks progress automatically from your trades. Streaks track consistent journaling and discipline.",
-    benefits: [
-      "Mission suggestions based on your current weaknesses",
-      "A progress bar and status for each active mission",
-      "Journal, discipline and best-streak tracking",
-      "Reminders after a missed journal day",
-    ],
-    group: "habits",
-    keywords: ["missions", "streak", "gamified", "habit", "milestone", "protector"],
-  },
-  {
-    number: "10",
-    id: "ai-coach",
-    title: "AI Coach & Morning Mentor",
-    tagline: "Coaching based on your own records.",
-    problem:
-      "Generic trading advice — ‘control your emotions,’ ‘follow your rules’ — is correct but hard to act on without your own behavioral data.",
-    solution:
-      "Ask the AI Coach about your trading and it answers using your journal data, including your recent trades. A coach feed adds coaching cues and next actions, and each morning the Morning Mentor sends a short message to help you set your focus for the day.",
-    benefits: [
-      "Answers based on your own journal data",
-      "A short Morning Mentor message each morning",
-      "A feed of coaching cues and next actions",
-      "Tracks whether you act on the coach’s advice",
-    ],
-    group: "habits",
-    keywords: ["coach", "mentor", "morning", "observation", "evidence", "action"],
-  },
-  {
-    number: "11",
-    id: "reports",
-    title: "Weekly AI Reports",
-    tagline: "A review of your trading, every week.",
-    problem:
-      "Even if you journal, you still have to review it, and when you review alone it is easy to notice the patterns you expect and miss the others.",
-    solution:
-      "Each week, Edgecipline generates a report from your trades covering your performance, your discipline and what to improve next.",
-    benefits: [
-      "Generated weekly and also sent to your email",
-      "Based on your own trades",
-      "Highlights what to improve next",
-      "Past reports stored in the app",
-    ],
-    group: "habits",
-    keywords: ["weekly", "report", "email", "archive", "review", "focus", "bias"],
-  },
-  {
-    number: "12",
-    id: "checklists",
-    title: "Setup Checklists",
-    tagline: "Check your rules before you trade.",
-    problem:
-      "You have trading rules, and under pressure they are easy to skip when nothing prompts you to check them before entering a trade.",
-    solution:
-      "Build a pre-trade checklist for each setup strategy, with up to 20 rules per setup. Tick the rules you followed on each trade and Edgecipline computes a setup score, so you can compare your rule-following with your results.",
-    benefits: [
-      "Custom checklist per setup or strategy",
-      "Checklist reminders at a time you choose, including on Android",
-      "Logged adherence tracking per trade",
-      "Compare rule-following with your results",
-    ],
-    group: "habits",
-    keywords: ["checklist", "rules", "pre-trade", "verification", "adherence", "strategy"],
-  },
-  {
-    number: "13",
-    id: "android",
-    title: "Native Android App",
-    tagline: "Journal from the phone you already trade on.",
-    problem:
-      "If you review and log trades from your phone, a journal that is awkward on mobile is easy to skip.",
-    solution:
-      "The Edgecipline Android app, currently in testing with a limited group of users, offers screenshot upload from your phone, push notifications and reminders, and the same journal and analytics as the web app.",
-    benefits: [
-      "Screenshot upload from your phone’s gallery",
-      "Push notifications and checklist reminders",
-      "Full dashboard, journal, analytics, and Trading DNA on mobile",
-      "Mobile bottom navigation",
-    ],
-    group: "consistent",
-    keywords: ["android", "mobile", "phone", "camera", "gallery", "notifications", "app"],
-  },
-  {
-    number: "14",
-    id: "performance-review",
-    title: "Discipline & Psychology Timeline",
-    tagline: "See if you’re actually improving.",
-    problem:
-      "A review that looks only at P&L misses the behavior behind it: your mindset, your discipline and the mistakes you repeat.",
-    solution:
-      "The Psychology Timeline shows your mindset and results day by day, and discipline analytics show how your discipline trends over the weeks, so you can review the two side by side.",
-    benefits: [
-      "Day-by-day mindset and results",
-      "Discipline trend over the weeks",
-      "Repeated mistakes ranked by frequency and cost",
-      "Discipline trend history on a dedicated page",
-    ],
-    group: "consistent",
-    keywords: ["timeline", "psychology", "discipline", "mood", "monthly", "trend", "review"],
-  },
+];
+
+/** Blueprint §4: supporting capabilities — present, but not the main story. */
+export const supportingCapabilities = [
+  ["Guided onboarding", "Market, trading style, a seeded first setup and a first trade — resumable, skippable and replayable."],
+  ["Settings and profile", "Account, market, reminders and subscription in one place."],
+  ["Help and support", "A help centre, a support assistant that finds help articles, support tickets, WhatsApp contact and feedback."],
+  ["Account deletion", "Permanently delete your account and all its data from inside the app."],
 ] as const;
 
-/** The four editorial pills under the hero. They map onto the four groups. */
-export const pills = [
-  { label: "Capture", group: "capture" },
-  { label: "Understand", group: "understand" },
-  { label: "Improve", group: "habits" },
-  { label: "Review", group: "consistent" },
-] as const satisfies readonly { label: string; group: GroupId }[];
-
-export function featuresInGroup(group: GroupId) {
-  return features.filter((feature) => feature.group === group);
-}
+/** Flat list for structured data, llms.txt and OG cards. */
+export const features = featurePillars.flatMap((pillar) =>
+  pillar.features.map((f) => ({ id: f.id, title: f.name, tagline: f.benefit, pillar: pillar.name })),
+);

@@ -17,9 +17,8 @@ import {
 /**
  * POST /api/contact
  *
- * Writes to the `contacts` collection. Field names follow the previous site's
- * contact route — name, email, subject, message — so the two deployments can
- * share a collection if that is ever wanted.
+ * Writes to the Firestore `contacts` collection with the fields name, email,
+ * subject and message.
  *
  * Unlike the waitlist there is no de-duplication: someone may legitimately
  * send two messages, and silently dropping the second would lose a real one.

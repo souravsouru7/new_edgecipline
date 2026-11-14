@@ -16,10 +16,10 @@ import {
 /**
  * POST /api/waitlist
  *
- * Writes to the same `waitlist` collection the previous site used, with the
- * same field names, so existing entries and any export tooling keep working.
+ * Writes to the Firestore `waitlist` collection (the existing launch-updates
+ * list), so earlier sign-ups and any export tooling keep working.
  *
- * Kept from the original: one entry per address, matching both the normalised
+ * One entry per address, matching both the normalised
  * and the raw spelling because older rows were stored as typed. A repeat is
  * not an error for the visitor — they are on the list — so it still answers
  * `ok`, flagged as a duplicate.

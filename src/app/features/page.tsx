@@ -1,181 +1,144 @@
-import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
-import { Navbar } from "@/components/nav/Navbar";
-import { SiteFooter } from "@/components/SiteFooter";
-import { RevealObserver } from "@/components/motion/RevealObserver";
-import { FeatureSection } from "@/components/features/FeatureSection";
-import { FeaturesCta } from "@/components/features/FeaturesCta";
-import { FeaturesHero } from "@/components/features/FeaturesHero";
-import { StageHeader } from "@/components/features/StageHeader";
-import { features, featuresInGroup, groups } from "@/data/features";
-import { BRAND_NAME, OG_LOCALE, TWITTER_DEFAULTS, SOFTWARE_ID, WEBSITE_ID, absoluteUrl, jsonLd } from "@/data/brand";
-import styles from "@/components/features/Features.module.css";
+import { ProductTour } from "@/components/home/ProductTour";
+import { ChapterHead, FeatureBlock, IndexList, NextPages, PageHero, PageIndex, Section } from "@/components/site/blocks";
+import { SiteShell } from "@/components/site/SiteShell";
+import { ScreenSlot } from "@/components/site/ui";
+import p from "@/components/site/pages.module.css";
+import s from "@/components/site/site.module.css";
+import { BRAND_NAME, SOFTWARE_ID, absoluteUrl, jsonLd } from "@/data/brand";
+import { featurePillars, features, supportingCapabilities } from "@/data/features";
+import { hero } from "@/data/home";
+import { pageGraph, pageMeta } from "@/lib/page-meta";
 
-const css = (name: string) => styles[name] || name;
-
-const title = "Edgecipline Features — AI Trading Journal & Discipline Coach";
+const path = "/features";
+const title = "Features — AI Trading Journal & Discipline Coach | Edgecipline";
 const description =
-  "Edgecipline features: AI screenshot extraction, Trading DNA, psychology cost analytics, Forex and Indian market modes, missions and daily AI coaching.";
+  "Every Edgecipline feature explained: screenshot-to-journal, setups and checklists, performance analytics, psychology cost, AI Coach, Trading DNA, missions and streaks — what each does, how it works and how it helps.";
 
-  /* No `images` here on purpose: `opengraph-image.tsx` in this segment
-     generates the card, and an explicit `images` in metadata would override
-     the file convention and put the generic sitewide card back. Twitter has
-     no separate `twitter-image` because the crop is identical — 1200x630,
-     summary_large_image — and X falls back to og:image, so a second file
-     would be the same picture generated twice. */
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: absoluteUrl("/features") },
-  openGraph: {
-    siteName: BRAND_NAME,
-    locale: OG_LOCALE,
-    title,
-    description,
-    type: "website",
-    url: absoluteUrl("/features"),
-  },
-  twitter: {
-    ...TWITTER_DEFAULTS,
-    card: "summary_large_image",
-    title,
-    description,
-  },
-};
+export const metadata = pageMeta({ path, title, description });
 
 /**
- * This page documents all fourteen capabilities, so it carries the ItemList
- * that names them and links each to its own anchor — the shape a retrieval
- * tool needs to answer "what does Edgecipline do". The Organization, WebSite,
- * Brand and SoftwareApplication nodes come from the root layout; these
- * reference them by `@id` rather than restating them.
- *
- * It also carries the glossary. "Trading DNA", "Psychology Cost" and
- * "Self-Awareness Score" are coined product concepts, and an answer engine
- * asked what Trading DNA is has no way to tell a defined term from a marketing
- * phrase unless the page says so. A `DefinedTermSet` says so, and each term
- * points at the feature section that defines it — so the definition a model
- * retrieves is the one on the page, not one it invented.
- *
- * Only these three are listed. The other eleven features are ordinary product
- * capabilities with self-explanatory names; defining "Trading Journal" as a
- * term of art would be noise.
+ * Coined product concepts get a DefinedTermSet so an answer engine can tell a
+ * defined term from a marketing phrase. Each points at its feature block.
  */
-
-/**
- * The coined terms, each tied to the feature that defines it. The definition
- * text is the feature's own `solution` line — one source, so the glossary can
- * never describe the term differently from the section beneath it.
- */
-const GLOSSARY_IDS = ["trading-dna", "psychology", "self-awareness"] as const;
-
-const glossaryTerms = GLOSSARY_IDS.map((id) => {
-  const feature = features.find((item) => item.id === id);
-  if (!feature) throw new Error(`Glossary term "${id}" is not a known feature id.`);
-
+const GLOSSARY_IDS = ["trading-dna", "psychology-cost", "self-awareness"] as const;
+const allFeatures = featurePillars.flatMap((pl) => pl.features);
+const glossary = GLOSSARY_IDS.map((id) => {
+  const f = allFeatures.find((x) => x.id === id);
+  if (!f) throw new Error(`Glossary term "${id}" is not a known feature id.`);
   return {
     "@type": "DefinedTerm",
-    "@id": `${absoluteUrl("/features")}#term-${feature.id}`,
-    name: feature.title,
-    description: feature.solution,
-    url: `${absoluteUrl("/features")}#${feature.id}`,
-    inDefinedTermSet: `${absoluteUrl("/features")}#glossary`,
+    "@id": `${absoluteUrl(path)}#term-${f.id}`,
+    name: f.name,
+    description: f.what,
+    url: `${absoluteUrl(path)}#${f.id}`,
+    inDefinedTermSet: `${absoluteUrl(path)}#glossary`,
   };
 });
-const featuresGraph = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": `${absoluteUrl("/features")}#webpage`,
-      url: absoluteUrl("/features"),
-      name: title,
-      description,
-      isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": SOFTWARE_ID },
-      inLanguage: "en-IN",
-    },
+
+const graph = pageGraph({
+  path,
+  title,
+  description,
+  crumb: "Features",
+  extra: [
     {
       "@type": "ItemList",
-      "@id": `${absoluteUrl("/features")}#features`,
+      "@id": `${absoluteUrl(path)}#features`,
       name: `${BRAND_NAME} features`,
+      about: { "@id": SOFTWARE_ID },
       numberOfItems: features.length,
-      itemListElement: features.map((feature, index) => ({
+      itemListElement: features.map((f, i) => ({
         "@type": "ListItem",
-        position: index + 1,
-        name: feature.title,
-        description: feature.tagline,
-        url: `${absoluteUrl("/features")}#${feature.id}`,
+        position: i + 1,
+        name: f.title,
+        description: f.tagline,
+        url: `${absoluteUrl(path)}#${f.id}`,
       })),
     },
-    {
-      "@type": "DefinedTermSet",
-      "@id": `${absoluteUrl("/features")}#glossary`,
-      name: `${BRAND_NAME} glossary`,
-      description: `Concepts coined by ${BRAND_NAME} and defined on this page.`,
-      url: absoluteUrl("/features"),
-      inLanguage: "en-IN",
-      hasDefinedTerm: glossaryTerms,
-    },
-    ...glossaryTerms,
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-        { "@type": "ListItem", position: 2, name: "Features", item: absoluteUrl("/features") },
-      ],
-    },
+    { "@type": "DefinedTermSet", "@id": `${absoluteUrl(path)}#glossary`, name: `${BRAND_NAME} glossary`, hasDefinedTerm: glossary },
   ],
-};
+});
 
-/**
- * /features — the fourteen features, in the source's own order and under the
- * source's own anchors.
- *
- * Everything that carries content is a Server Component, so the page is static
- * HTML with a complete heading outline. The only client code is the explorer's
- * filter, the three interactive demos, and the shared reveal observer — all of
- * them islands that render no content of their own.
- */
 export default function FeaturesPage() {
   return (
-    <div className={css("ftxPage")}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(featuresGraph) }}
+    <SiteShell launchCta="05">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
+
+      <PageHero
+        label="Features"
+        title={["Every feature,", "explained plainly."]}
+        lede={
+          <p>
+            Edgecipline turns broker screenshots into a structured trading journal, then uses your own recorded data to show what is working, what is costing you and what to work on next. Here is every current capability — what it does, how it works, the problem it addresses and how it helps.
+          </p>
+        }
+        secondary={["See how it works", "/how-it-works"]}
+        chips={[`${allFeatures.length} capabilities`, "6 pillars", "Forex", "Indian stocks & F&O"]}
+        aside={<ScreenSlot screen={hero.screen} name="Dashboard" sizes="(max-width: 1080px) 100vw, 640px" priority />}
       />
 
-      <a className={css("ftxSkip")} href="#features">
-        Skip to features
-      </a>
-
-      <RevealObserver />
-      <Navbar />
-
-      <FeaturesHero />
-
-      <main className={css("ftxBody")} id="features">
-        {groups.map((group, groupIndex) => {
-          const inGroup = featuresInGroup(group.id);
-          return (
-            <section key={group.id} className={css("ftxStageGroup")} aria-labelledby={`group-${group.id}-title`}>
-              <StageHeader group={group} index={groupIndex} total={groups.length} />
-              {inGroup.map((feature, index) => (
-                <FeatureSection
-                  key={feature.id}
-                  feature={feature}
-                  stage={group.title}
-                  // One waitlist link per stage rather than fourteen.
-                  cta={index === inGroup.length - 1}
-                />
+      {/* ── 02 Six pillars ─────────────────────────────────────────── */}
+      <section className={`${s.section} ${s.ink2}`} id="pillars" aria-label="Six product pillars">
+        <div className={s.wrap}>
+          <div className={s.pillarLayout}>
+            <PageIndex
+              label="Product pillars"
+              items={featurePillars.map((pl) => ({ id: pl.id, letter: pl.letter, name: pl.name }))}
+              footer={<Link className={s.textLink} href="/how-it-works">The full workflow <ArrowUpRight size={14} aria-hidden="true" /></Link>}
+            />
+            <div>
+              {featurePillars.map((pl) => (
+                <article key={pl.id} id={pl.id} className={`${p.pillar} ${s.chapter}`} aria-labelledby={`${pl.id}-title`} data-anim="chapter">
+                  <ChapterHead id={`${pl.id}-title`} letter={pl.letter} icon={pl.icon} title={pl.name} promise={pl.promise} />
+                  <dl className={p.pillarIntro}>
+                    <div data-anim="rise"><dt>In short</dt><dd>{pl.what}</dd></div>
+                    <div data-anim="rise"><dt>How</dt><dd>{pl.how}</dd></div>
+                    <div data-anim="rise"><dt>Why it matters</dt><dd>{pl.why}</dd></div>
+                  </dl>
+                  {pl.features.map((f, i) => <FeatureBlock key={f.id} feature={f} index={i} />)}
+                </article>
               ))}
-            </section>
-          );
-        })}
-      </main>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <FeaturesCta />
-      <SiteFooter />
-    </div>
+      {/* ── 03 Tour ─────────────────────────────────────────────────── */}
+      <Section
+        id="tour"
+        n="03"
+        label="Interactive product tour"
+        title={["Walk through the app.", "Journal to Trading DNA."]}
+        lead={<p>Real screens from the Edgecipline app, in its own light appearance.</p>}
+      >
+        <div data-anim="rise"><ProductTour /></div>
+      </Section>
+
+      {/* ── 04 Supporting ───────────────────────────────────────────── */}
+      <Section
+        id="supporting"
+        n="04"
+        tone="paper"
+        label="Supporting capabilities"
+        title={["The parts that keep", "the product usable."]}
+        lead={<p>Not the main story — but present in the app on web, Android and iOS.</p>}
+      >
+        <IndexList items={supportingCapabilities} />
+        <p className={s.fine}>
+          Analytics and coaching are educational and based on your own recorded data. Insights depend on having enough recorded trades — locked modules say how much more they need. See <Link href="/pricing">pricing</Link> for Free and Pro limits.
+        </p>
+      </Section>
+
+      <NextPages
+        links={[
+          ["How It Works", "The workflow, step by step", "/how-it-works"],
+          ["Indian Markets", "Stocks, F&O, CE/PE, STT", "/indian-markets"],
+          ["Pricing", "Free and Pro", "/pricing"],
+        ]}
+      />
+    </SiteShell>
   );
 }

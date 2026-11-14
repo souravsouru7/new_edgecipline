@@ -1,239 +1,97 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useMemo, useState } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
 
-import { faqCategories, faqItems, type FaqCategory, type FaqItem } from "@/data/faq";
-import styles from "./Faq.module.css";
-
-const css = (name: string) => styles[name] || name;
-
-/**
- * One question.
- *
- * Memoised on purpose. Opening an answer changes the `open` array, which
- * re-renders the browser — and without this every one of the twenty-seven
- * rows would reconcile on each toggle, on top of the layout the height
- * animation already costs. With a stable `onToggle` and primitive props, only
- * the row that actually changed re-renders.
- */
-const FaqRow = memo(function FaqRow({
-  item,
-  expanded,
-  visible,
-  onToggle,
-}: {
-  item: FaqItem;
-  expanded: boolean;
-  visible: boolean;
-  onToggle: (id: string) => void;
-}) {
-  return (
-    <li hidden={!visible}>
-      <div className={css("fqItem")} id={item.id} data-open={expanded ? "" : undefined}>
-        <h3>
-          <button
-            type="button"
-            id={`${item.id}-button`}
-            aria-expanded={expanded}
-            aria-controls={`${item.id}-panel`}
-            onClick={() => onToggle(item.id)}
-          >
-            <span>{item.q}</span>
-            <span className={css("fqChevron")} aria-hidden="true">
-              <ChevronDown size={18} />
-            </span>
-          </button>
-        </h3>
-        <div
-          className={css("fqPanel")}
-          id={`${item.id}-panel`}
-          role="region"
-          aria-labelledby={`${item.id}-button`}
-          inert={!expanded}
-        >
-          <div>
-            <p>{item.a}</p>
-          </div>
-        </div>
-      </div>
-    </li>
-  );
-});
+import { faqCategories, faqItems, type FaqCategory } from "@/data/faq";
+import p from "@/components/site/pages.module.css";
+import s from "@/components/site/site.module.css";
 
 /**
- * The question browser: search, a category rail, and the answers.
+ * Search + category filter over native <details> answers.
  *
- * Twenty-five questions is past the point where scrolling works, so the page
- * is built around finding. Three decisions behind this:
- *
- *   * Everything is rendered, always. Filtering toggles `hidden` rather than
- *     unmounting, so all 25 answers are in the HTML for crawlers and for
- *     in-page browser search, and the FAQPage structured data the server emits
- *     can never describe a question the page does not show.
- *   * Several answers can be open at once. This is reference material, not a
- *     one-at-a-time tour — closing the thing someone just read to open the
- *     next one is the wrong behaviour here.
- *   * The rail counts what each category holds, and the counts follow the
- *     search, so a filter shows its own shape rather than going quiet.
- *
- * A question deep-linked by hash (`/faq#what-is-trading-dna`) opens on load.
+ * Everything is always rendered; filtering toggles `hidden`, so every answer
+ * is in the HTML for crawlers and in-page find, and the FAQPage data the
+ * server emits never describes a question the page does not show. A question
+ * deep-linked by hash (`/faq#what-is-trading-dna`) opens on load.
  */
 export function FaqBrowser() {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<readonly string[]>([]);
   const [active, setActive] = useState<FaqCategory | null>(null);
-  const base = useId();
+  const searchId = useId();
 
   const needle = query.trim().toLowerCase();
-
-  const matches = useMemo(() => {
-    if (!needle) return faqItems;
-    return faqItems.filter((item) =>
-      `${item.q} ${item.a} ${item.category}`.toLowerCase().includes(needle),
-    );
-  }, [needle]);
-
-  const matched = useMemo(() => new Set(matches.map((item) => item.id)), [matches]);
-
-  const countIn = (category: FaqCategory) =>
-    matches.filter((item) => item.category === category).length;
-
-  // Stable identity, so FaqRow's memo actually holds: without this every
-  // toggle hands all 27 rows a new callback and re-renders the lot.
-  const toggle = useCallback(
-    (id: string) =>
-      setOpen((current) =>
-        current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+  const matched = useMemo(
+    () =>
+      new Set(
+        faqItems
+          .filter((it) => !needle || `${it.q} ${it.a} ${it.category}`.toLowerCase().includes(needle))
+          .filter((it) => !active || it.category === active)
+          .map((it) => it.id),
       ),
-    [],
+    [needle, active],
   );
 
-  // Open a question that was deep-linked, and keep the rail in step with the
-  // hash. One listener, no scroll work.
   useEffect(() => {
-    const fromHash = () => {
-      const hash = window.location.hash.slice(1);
-      if (!hash) return;
-      if (faqItems.some((item) => item.id === hash)) {
-        setOpen((current) => (current.includes(hash) ? current : [...current, hash]));
-      }
-      const category = faqCategories.find((name) => slug(name) === hash);
-      if (category) setActive(category);
+    const open = () => {
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const el = hash ? document.getElementById(hash) : null;
+      if (el instanceof HTMLDetailsElement) el.open = true;
     };
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
   }, []);
 
   return (
-    <>
-      <div className={css("fqSearchRow")}>
-        <div className={css("fqSearch")}>
-          <Search aria-hidden="true" size={17} />
-          <label className="sr-only" htmlFor={`${base}-search`}>
-            Search the questions
-          </label>
+    <div>
+      <div className={p.faqTools}>
+        <label htmlFor={searchId} className={s.srOnly}>Search the FAQ</label>
+        <div className={p.search}>
+          <Search size={18} aria-hidden="true" />
           <input
-            id={`${base}-search`}
+            id={searchId}
             type="search"
+            placeholder="Search questions — e.g. Zerodha, free plan, signals"
             value={query}
-            placeholder="Search the questions — pricing, Trading DNA, brokers…"
-            autoComplete="off"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
-            <button
-              className={css("fqClear")}
-              type="button"
-              aria-label="Clear the search"
-              onClick={() => setQuery("")}
-            >
-              <X size={16} />
-            </button>
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button>
           )}
         </div>
-        <p className={css("fqCount")} aria-live="polite">
-          {matches.length} of {faqItems.length} questions
-        </p>
+        <div className={p.catChips} role="group" aria-label="Filter by topic">
+          <button type="button" aria-pressed={active === null} onClick={() => setActive(null)}>All</button>
+          {faqCategories.map((c) => (
+            <button key={c} type="button" aria-pressed={active === c} onClick={() => setActive(active === c ? null : c)}>{c}</button>
+          ))}
+        </div>
+        <p className={s.srOnly} role="status" aria-live="polite">{matched.size} questions shown</p>
       </div>
 
-      <div className={css("fqLayout")}>
-        <nav className={css("fqRail")} aria-label="Question categories">
-          <p className={css("fqRailTitle")}>Categories</p>
-          <ul className={css("fqRailList")}>
-            {faqCategories.map((category) => {
-              const count = countIn(category);
-              return (
-                <li key={category} hidden={count === 0}>
-                  <a
-                    href={`#${slug(category)}`}
-                    aria-current={active === category ? "true" : undefined}
-                    onClick={() => setActive(category)}
-                  >
-                    <span>{category}</span>
-                    <b aria-hidden="true">{count}</b>
-                    <span className="sr-only">{count} questions</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className={css("fqGroups")}>
-          {faqCategories.map((category) => {
-            const inCategory = faqItems.filter((item) => item.category === category);
-            const visible = inCategory.filter((item) => matched.has(item.id));
-            return (
-              <section
-                key={category}
-                className={css("fqGroup")}
-                id={slug(category)}
-                hidden={visible.length === 0}
-                aria-labelledby={`${slug(category)}-title`}
-              >
-                <header className={css("fqGroupHead")}>
-                  <h2 id={`${slug(category)}-title`}>{category}</h2>
-                  <span>
-                    {visible.length} {visible.length === 1 ? "question" : "questions"}
-                  </span>
-                </header>
-
-                <ul className={css("fqList")}>
-                  {inCategory.map((item) => (
-                    <FaqRow
-                      key={item.id}
-                      item={item}
-                      expanded={open.includes(item.id)}
-                      visible={matched.has(item.id)}
-                      onToggle={toggle}
-                    />
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-
-          {matches.length === 0 && (
-            <div className={css("fqEmpty")} role="status">
-              <p>
-                Nothing matches <b>“{query.trim()}”</b>. Try a broker name, “Trading DNA”,
-                “pricing” or “Android”.
-              </p>
+      {faqCategories.map((cat) => {
+        const items = faqItems.filter((it) => it.category === cat);
+        const visible = items.some((it) => matched.has(it.id));
+        return (
+          <section key={cat} className={p.faqGroup} hidden={!visible} aria-labelledby={`cat-${cat.replace(/\W+/g, "-")}`}>
+            <h2 id={`cat-${cat.replace(/\W+/g, "-")}`} className={p.faqCat}>{cat}</h2>
+            <div className={s.faq}>
+              {items.map((it) => (
+                <details key={it.id} id={it.id} hidden={!matched.has(it.id)}>
+                  <summary>{it.q}<span aria-hidden="true" /></summary>
+                  <p>{it.a}</p>
+                </details>
+              ))}
             </div>
-          )}
-        </div>
-      </div>
-    </>
-  );
-}
+          </section>
+        );
+      })}
 
-/** "AI & Features" → "ai-features". Stable, so the anchors are linkable. */
-function slug(category: string) {
-  return category
-    .toLowerCase()
-    .replace(/&/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+      {matched.size === 0 && (
+        <p className={p.note} style={{ display: "block" }}>
+          No questions match “{query}”. Try another word, or ask us on the <a href="/contact" style={{ color: "var(--green)" }}>contact page</a>.
+        </p>
+      )}
+    </div>
+  );
 }

@@ -1,238 +1,86 @@
 /**
- * /pricing content, taken from the previous site's copy deck:
- * `edgeclipine/site-content.md` → "# Pricing Page".
+ * /pricing content — PRD v3.0 §8 (plans, store products, entitlement, free
+ * tier limits, lifecycle). The plan cards reuse the homepage's `freePlan`,
+ * `proPlans` and `proLines` so the two pages can never disagree.
  *
- * Every price, plan description, feature line, FAQ and CTA string below is
- * that page's wording. The layout is new; the words are not.
- *
- * ── One contradiction had to be resolved ────────────────────────────────────
- * The old page said two different things about what each plan includes:
- *
- *   * the plan cards listed "Not included" per tier — Standard without the AI
- *     Coach, missions and Trading DNA; Professional without Trading DNA;
- *   * the comparison table directly below them marked every feature ✓ for all
- *     three tiers.
- *
- * Resolved by the owner: every plan includes every feature, and the plans
- * differ only by term — which is what the comparison table said. So this flag
- * is true, which ticks every row of the matrix and drops the struck-through
- * "Not included" lists from the cards. Flip it to false to get the tiered
- * reading instead; both the table and the cards follow it.
+ * Rules:
+ *   - The 7-day trial is retired: never mention a trial.
+ *   - Struck-through "was" prices only if they are a real purchasable price
+ *     (monthly rate × months) — PRD §8.1. None are shown here.
+ *   - Plans become available at public launch (Blueprint §8).
  */
 
-import { LAUNCH_STATUS } from "./brand";
+import { freePlan, proLines, proPlans } from "./home";
 
-export const EVERY_PLAN_INCLUDES_EVERYTHING = true;
+export { freePlan, proLines, proPlans };
 
-/** The free tier, as confirmed by the owner. Shared by the FAQ and pricing copy. */
-export const FREE_PLAN_SUMMARY =
-  "Start with 2 AI screenshot extractions. You can also explore manual trade journaling.";
+export const PRICING_FOOTNOTE =
+  "Prices in INR. Plans become available at public launch. In the Android and iOS apps, Google Play and the App Store show the final price at purchase.";
 
-export const ALL_PLAN_FEATURES = [
-  "Trading journal and AI screenshot extraction",
-  "AI coaching and weekly reports",
-  "Trading DNA and behavior analytics",
-  "Missions, streaks, and setup checklists",
-] as const;
-
-export type PlanId = "standard" | "professional" | "ultimate";
-
-export type Plan = {
-  id: PlanId;
-  name: string;
-  /** Headline price, as written. */
-  price: string;
-  /** Billing term, as written. */
-  period: string;
-  /** Months the term covers — used for the per-day and per-term arithmetic. */
-  months: number;
-  /** Price as a number, for the same arithmetic. Must match `price`. */
-  amount: number;
-  badge: string | null;
-  featured: boolean;
-  description: string;
-  features: readonly string[];
-  /** Shown struck through, exactly as the old cards did. */
-  notIncluded: readonly string[];
-};
-
-/**
- * The card copy, verbatim. `notIncluded` is kept with each plan so the tiered
- * reading is still one flag away; `plans` below strips it when every plan
- * includes everything, so the cards can never contradict the table.
- */
-const PLAN_COPY: readonly Plan[] = [
-  {
-    id: "standard",
-    name: "Standard",
-    price: "₹349",
-    period: "per month",
-    months: 1,
-    amount: 349,
-    badge: null,
-    featured: false,
-    description:
-      "For traders who want to start journaling with AI extraction and build the habit.",
-    features: [
-      "Unlimited trade journals · Forex + Indian markets",
-      "AI screenshot extraction",
-      "Standard analytics dashboard",
-      "Emotion & setup tagging",
-      "Trade history search",
-      "Email support",
-    ],
-    notIncluded: ["AI Coach & Morning Mentor", "Missions & streaks", "Trading DNA profile"],
-  },
-  {
-    id: "professional",
-    name: "Professional",
-    price: "₹899",
-    period: "3 months",
-    months: 3,
-    amount: 899,
-    badge: "3-Month Access",
-    featured: true,
-    description:
-      "For serious traders who want gamified discipline and personalized AI coaching.",
-    features: [
-      "Everything in Standard",
-      "AI Coach, Morning Mentor & weekly reports",
-      "Missions & streaks",
-      "Psychology cost calculator",
-      "Revenge & tilt alerts",
-      "Priority support",
-    ],
-    notIncluded: ["Trading DNA profile", "Pattern detection engine"],
-  },
-  {
-    id: "ultimate",
-    name: "Ultimate",
-    price: "₹1,499",
-    period: "6 months",
-    months: 6,
-    amount: 1499,
-    badge: "Lowest Monthly Cost",
-    featured: false,
-    description:
-      "For committed traders who want the complete behavioral intelligence platform.",
-    features: [
-      "Everything in Professional",
-      "Trading DNA profile & pattern detection",
-      "Self-awareness score & psychology timeline",
-      "Monthly performance review",
-      "Lifetime trade backup",
-      "Early beta access to new features",
-    ],
-    notIncluded: [],
-  },
-] as const;
-
-export const plans: readonly Plan[] = EVERY_PLAN_INCLUDES_EVERYTHING
-  ? PLAN_COPY.map((plan) => ({
-      ...plan,
-      description: `${plan.months} ${plan.months === 1 ? "month" : "months"} of access to every Edgecipline feature.`,
-      features: ALL_PLAN_FEATURES,
-      notIncluded: [],
-    }))
-  : PLAN_COPY;
-
-/**
- * The per-day figures the old copy quoted — "~₹9.99/day", "~₹8.33/day" — are
- * the plan price over thirty days a month. Deriving all three the same way
- * keeps them comparable and means they can never drift from the prices above.
- */
-const DAYS_PER_MONTH = 30;
-
-export function perDay(plan: Plan) {
-  return plan.amount / (plan.months * DAYS_PER_MONTH);
-}
-
-/** What the same period costs at the monthly rate, and what the term saves. */
-export function savingVsMonthly(plan: Plan) {
-  const monthly = plans[0];
-  if (plan.id === monthly.id) return null;
-  const atMonthlyRate = monthly.amount * plan.months;
-  const saved = atMonthlyRate - plan.amount;
-  if (saved <= 0) return null;
-  return { atMonthlyRate, saved, percent: Math.round((saved / atMonthlyRate) * 100) };
-}
-
-/* -- comparison matrix ----------------------------------------------------- */
-
-export type CompareValue = boolean | string;
-
-export type CompareRow = {
-  label: string;
-  /** A short grouping label, so thirteen rows read as four ideas. */
-  group: string;
-  standard: CompareValue;
-  professional: CompareValue;
-  ultimate: CompareValue;
-};
-
-const MATRIX: readonly CompareRow[] = [
-  { group: "Journal", label: "Unlimited trade journals (Forex + Indian)", standard: true, professional: true, ultimate: true },
-  { group: "Journal", label: "AI screenshot extraction", standard: true, professional: true, ultimate: true },
-  { group: "Journal", label: "Analytics dashboard", standard: true, professional: true, ultimate: true },
-  { group: "Journal", label: "Emotion & setup tagging", standard: true, professional: true, ultimate: true },
-  { group: "Journal", label: "Trade history search", standard: true, professional: true, ultimate: true },
-
-  { group: "Coaching", label: "AI Coach & Morning Mentor", standard: false, professional: true, ultimate: true },
-  { group: "Coaching", label: "Weekly AI reports", standard: false, professional: true, ultimate: true },
-  { group: "Coaching", label: "Missions & streaks", standard: false, professional: true, ultimate: true },
-  { group: "Coaching", label: "Psychology cost calculator", standard: false, professional: true, ultimate: true },
-  { group: "Coaching", label: "Revenge & tilt pattern alerts", standard: false, professional: true, ultimate: true },
-
-  { group: "Trading DNA", label: "Trading DNA & pattern detection", standard: false, professional: false, ultimate: true },
-  { group: "Trading DNA", label: "Self-awareness score", standard: false, professional: false, ultimate: true },
-  { group: "Trading DNA", label: "Psychology timeline", standard: false, professional: false, ultimate: true },
-
+/** Free vs Pro, row by row (PRD §8.5, §9.12, §9.13). */
+export const compareRows: readonly (readonly [string, string, string])[] = [
+  ["Trades", "2 Forex + 2 Indian, lifetime", "Unlimited, both markets"],
+  ["Screenshot extraction and manual entry", "Included — share the same quota", "Included"],
+  ["A failed or rejected extraction", "Never uses quota", "—"],
+  ["AI Coach Chat", "5 questions per week (resets Monday)", "Unlimited, with a fair-use rate limit"],
+  ["A failed coach answer", "Not counted", "Not counted"],
+  ["Analytics on your own trades", "Full", "Full"],
+  ["Psychology analytics and Psychology Cost", "Included", "Included"],
+  ["Intelligence Hub and Trading DNA", "Included", "Included"],
+  ["Weekly reports", "Included", "Included"],
+  ["Setups, checklists and streaks", "Included", "Included"],
+  ["Missions", "Free mission templates", "All missions, including Pro-only templates"],
+  ["Forex and Indian Market modes", "Both", "Both"],
 ];
 
-export const compareRows: readonly CompareRow[] = EVERY_PLAN_INCLUDES_EVERYTHING
-  ? MATRIX.map((row) =>
-      typeof row.standard === "boolean"
-        ? { ...row, standard: true, professional: true, ultimate: true }
-        : row,
-    )
-  : MATRIX;
+/** PRD §8.3: one payment system per build. */
+export const billing = [
+  {
+    where: "Web",
+    system: "Razorpay",
+    detail: "Pay by UPI, card or net banking. Each purchase adds its days to your Pro period, so buying again before expiry extends it.",
+  },
+  {
+    where: "Android",
+    system: "Google Play Billing",
+    detail: "Auto-renewing subscription bought and managed through Google Play, with Google Play's grace period and account hold.",
+  },
+  {
+    where: "iPhone",
+    system: "Apple In-App Purchase",
+    detail: "Auto-renewing subscription managed in your Apple ID settings. Restore purchases is supported.",
+  },
+] as const;
 
-/** Row groups in order, for the table's section headings. */
-export const compareGroups = [...new Set(compareRows.map((row) => row.group))];
-
-/* -- FAQs ------------------------------------------------------------------ */
+export const lifecycle = [
+  ["One Pro status everywhere", "Pro bought on any platform unlocks Pro on your account; your effective expiry is the latest of them."],
+  ["When Pro ends", "You keep all of your data and return to the Free limits. Reminders before and after expiry make it easy to come back."],
+  ["Deleting your account", "Removes your data, but does not cancel a Google Play or App Store subscription — cancel it in the store."],
+] as const;
 
 export const pricingFaqs = [
   {
-    q: "How do I access Edgecipline?",
-    a: `${LAUNCH_STATUS} Join the free waitlist to hear when Edgecipline officially launches.`,
+    q: "Is there a free trial?",
+    a: "No. Instead of a time-limited trial, the Free plan is free for life: 2 Forex and 2 Indian trades, the full analytics on them, and 5 AI Coach questions every week.",
   },
   {
-    q: "What is the difference between the plans?",
-    a: "Only the term. Standard covers 1 month, Professional 3 months and Ultimate 6 months, and all three paid plans include every feature.",
+    q: "What counts towards the free trade limit?",
+    a: "Saved trades — whether they came from a screenshot or manual entry — including trades you later delete. Images that are not trade screenshots and failed extractions never count.",
   },
   {
-    q: "Can I switch plans after subscribing?",
-    a: "All three paid plans include the same features and differ only in subscription duration. For questions about changing plans, email support@edgecipline.com.",
+    q: "When does the weekly coach quota reset?",
+    a: "Every Monday at 00:00 UTC. If the coach fails to answer, the question is not counted.",
   },
   {
-    q: "Is there a free plan?",
-    a: FREE_PLAN_SUMMARY,
+    q: "What happens to my data if Pro ends?",
+    a: "Nothing is deleted. You keep every trade, report and insight, and return to the Free limits.",
   },
   {
-    q: "What currencies do you support?",
-    a: "Edgecipline is priced in Indian Rupees (INR) and is optimized for Indian market traders. International pricing is planned for a future update.",
+    q: "Can I pay with UPI?",
+    a: "On the web, checkout runs through Razorpay and supports UPI, cards and net banking. In the Android and iOS apps, payment goes through Google Play or the App Store.",
   },
   {
-    q: "Do I need a credit card to join the waitlist?",
-    a: "No. The waitlist is free, and no card is required to join it. Payment is required only when you choose a paid subscription.",
-  },
-  {
-    q: "What’s your refund policy?",
-    a: "For current cancellation and refund terms, review the information shown during checkout or contact support@edgecipline.com before subscribing.",
+    q: "When can I buy Pro?",
+    a: "Plans become available at the public launch. Leave your email under “Get launch updates” to hear when that happens.",
   },
 ] as const;
-
-/** The reassurance line that sat under the plan cards. */
-export const PRICING_FOOTNOTE =
-  `All prices in INR. All paid plans include every feature. ${FREE_PLAN_SUMMARY} The waitlist is free; payment is required only when you choose a paid plan.`;

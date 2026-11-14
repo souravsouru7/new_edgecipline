@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Doto, Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
-
+import { bricolage, instrument, jakarta, jetbrains } from "@/components/site/fonts";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import s from "@/components/site/site.module.css";
 import { WebVitals } from "@/components/WebVitals";
 import { WaitlistDialog } from "@/components/waitlist/WaitlistDialog";
 import {
   AREA_SERVED,
   BRAND_ALTERNATE_NAMES,
+  BRAND_DISAMBIGUATION,
   BRAND_ETYMOLOGY,
   BRAND_ID,
   BRAND_NAME,
@@ -32,67 +35,20 @@ import {
   jsonLd,
 } from "@/data/brand";
 import "./globals.css";
-// The shell still owns the global .waitlist / .demo button classes and the
-// data-reveal motion helpers used by the other routes.
-import "./shell.css";
-import "./motion.css";
-// The paper + green design system used by the shared header/footer chrome and
-// the waitlist dialog, plus the theme toggle layer. (The homepage itself has
-// its own scoped styles in components/home/.)
-import "./reference-landing.css";
-import "./reference-motion.css";
-import "./reference-polish.css";
-import "./reference-theme.css";
-// Shared chrome (header + footer) and the sitewide paper re-skin, applied to
-// every non-landing route so the whole site reads as one visual system.
-import "./edg-chrome.css";
-import "./edg-reskin.css";
+// The marketing site's canvas, shared tokens, Lenis rules and the waitlist
+// dialog. Page styling lives in the CSS Modules under components/site/.
+import "@/components/site/site-global.css";
 
 /**
- * The hybrid type system: a geometric display face for headings, a highly
- * readable text face for copy, and a monospace reserved for labels, step
- * numbers and chart metadata. Only the weights actually used are requested —
- * `next/font` self-hosts the files and inlines the `@font-face` rules, so
- * there is no connection to a font CDN on the critical path and no swap.
+ * Type system (owner-approved "Editorial" direction, PRD v3 §1.5):
+ *   Bricolage Grotesque  display headlines
+ *   Instrument Serif     italic accent words inside headlines
+ *   Plus Jakarta Sans    interface and body
+ *   JetBrains Mono       numbers, labels and trade data
+ * Set on <html> so the top-level waitlist dialog gets them too.
  */
-const display = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  display: "swap",
-});
+const fontVars = [bricolage.variable, instrument.variable, jakarta.variable, jetbrains.variable].join(" ");
 
-const text = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const mono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  display: "swap",
-});
-
-const doto = Doto({
-  variable: "--font-doto",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  display: "swap",
-});
-
-/**
- * Sitewide metadata.
- *
- * `metadataBase` is now unconditional, which is what makes every relative
- * canonical and Open Graph URL on the site resolve. `title.template` keeps the
- * brand token in every tab title without each page having to repeat it, and
- * `openGraph.siteName` is the field Google reads for the site name in search
- * results — both matter for a coined name that search engines currently try to
- * correct.
- */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -105,7 +61,6 @@ export const metadata: Metadata = {
   applicationName: BRAND_NAME,
   alternates: {
     canonical: absoluteUrl("/"),
-    types: { "application/rss+xml": absoluteUrl("/feed.xml") },
   },
   robots: IS_PREVIEW_DEPLOYMENT
     ? { index: false, follow: false, googleBot: { index: false, follow: false } }
@@ -157,23 +112,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * The viewport, which is a separate export from `metadata` — `themeColor` and
- * `colorScheme` moved here, and setting them on `metadata` is deprecated.
+ * The viewport. Every marketing page sits on the deep charcoal canvas
+ * (#070B0F), so browser chrome is tinted to match and the browser paints a
+ * dark canvas before the stylesheet applies.
  *
- * Every route uses the paper palette (#efeee8), so mobile browser chrome is
- * tinted to match it in both schemes, and `colorScheme: "light"` keeps the
- * browser from painting a dark canvas before the stylesheet applies. (Only
- * the homepage offers a dark theme; it is opt-in or OS-driven at runtime.)
- *
- * No `maximumScale` or `userScalable`: pinch-zoom stays available. Disabling
- * it is an accessibility failure, and it is never worth the tidier layout.
+ * No `maximumScale` or `userScalable`: pinch-zoom stays available.
  */
 export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#efeee8" },
-    { media: "(prefers-color-scheme: dark)", color: "#efeee8" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#070b0f",
 };
 
 /**
@@ -211,6 +158,11 @@ const siteGraph = {
       url: absoluteUrl("/"),
       email: CONTACT_EMAIL,
       slogan: BRAND_SLOGAN,
+      disambiguatingDescription: BRAND_DISAMBIGUATION,
+      // How the site decides what it may claim (no invented figures, no
+      // signals, launch status stated plainly) — a trust signal for search
+      // engines and answer engines alike.
+      publishingPrinciples: absoluteUrl("/about#principles"),
       description: SITE_DESCRIPTION,
       foundingDate: FOUNDING_YEAR,
       address: { "@type": "PostalAddress", ...HEADQUARTERS },
@@ -241,6 +193,7 @@ const siteGraph = {
       alternateName: SITE_ALTERNATE_NAMES,
       description: SITE_DESCRIPTION,
       inLanguage: "en-IN",
+      keywords: ["Edgecipline", "Edgecipline app", "Edgecipline trading journal", "AI discipline coach", "trading journal", "Forex trading journal", "F&O trading journal"],
       publisher: { "@id": ORGANIZATION_ID },
       about: { "@id": BRAND_ID },
     },
@@ -252,6 +205,7 @@ const siteGraph = {
       // States the coined spelling plainly, without ever putting a
       // misspelling into a name field.
       description: `${BRAND_SLOGAN} ${BRAND_ETYMOLOGY}`,
+      disambiguatingDescription: BRAND_DISAMBIGUATION,
       logo: absoluteUrl(LOGO_PATH),
       url: absoluteUrl("/"),
     },
@@ -261,7 +215,8 @@ const siteGraph = {
       name: BRAND_NAME,
       applicationCategory: "FinanceApplication",
       applicationSubCategory: "Trading journal",
-      operatingSystem: ["Web", "Android"],
+      disambiguatingDescription: BRAND_DISAMBIGUATION,
+      operatingSystem: ["Web", "Android", "iOS"],
       description: SITE_DESCRIPTION,
       url: absoluteUrl("/"),
       inLanguage: "en-IN",
@@ -270,20 +225,16 @@ const siteGraph = {
       // Uncomment once the Android app is public on Google Play.
       // sameAs: ["PLAY_STORE_URL_HERE"],
       featureList: [
-        "AI Screenshot Extraction",
-        "Forex & Indian Market Modes",
-        "Trading Journal",
-        "Trading DNA & Pattern Detection",
-        "Psychology Cost Calculator",
-        "Risk Pattern Detection",
-        "Self-Awareness Score",
-        "Behavior & Performance Analytics",
-        "Missions & Streaks",
-        "AI Coach & Morning Mentor",
-        "Weekly AI Reports",
-        "Setup Checklists",
-        "Native Android App",
-        "Discipline & Psychology Timeline",
+        "Screenshot-to-journal: OCR and AI trade extraction from broker screenshots",
+        "Manual trade entry with psychology fields",
+        "Forex and Indian Market (stocks and F&O) modes",
+        "Setup Builder, setup scoring and pre-trade checklists",
+        "Performance analytics by instrument, strategy, session and time",
+        "Psychology analytics, Psychology Cost and revenge/tilt detection",
+        "Intelligence Hub, AI Coach insights and Trading DNA report",
+        "AI Coach Chat grounded in your own trades",
+        "Missions, journal, checklist and rule streaks",
+        "Morning Mentor, evening reflection and weekly reports",
       ],
     },
   ],
@@ -293,22 +244,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
-      className={`${display.variable} ${text.variable} ${mono.variable} ${doto.variable} h-full antialiased`}
-      // The pre-paint script below sets the theme and homepage loading state on
-      // <html> before React hydrates. Both mutations are intentionally scoped
-      // to this suppressed element; descendants remain strict hydration checks.
+      className={`${fontVars} h-full antialiased`}
+      // The homepage opener and Lenis set classes/attributes on <html> before
+      // or during hydration; descendants remain strict hydration checks.
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        {/* Resolve the saved light/dark choice for the shared chrome's theme
-            toggle before first paint so it never flashes. Reads the saved
-            preference, else the OS one, and sets it on <html>. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var t=localStorage.getItem('edg-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.edgTheme=t;}catch(e){}",
-          }}
-        />
         {/* Some browser extensions (form fillers / download managers) stamp
             `fdprocessedid` onto every button and input before React hydrates,
             which React reports as a hydration mismatch. This strips that one
@@ -326,7 +267,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <link key={href} rel="me" href={href} />
         ))}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteGraph) }} />
-        {children}
+        {/* The persistent site chrome: rendered once, kept across client
+            navigations. Pages render their sections inside <main> through
+            components/site/SiteShell. */}
+        <div className={`site-page ${s.root}`}>
+          <a className={s.skip} href="#main">Skip to content</a>
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+        </div>
         <WaitlistDialog />
         {/* Renders nothing; subscribes to the Core Web Vitals the browser
             reports, so the loader's real-world cost is measurable rather than

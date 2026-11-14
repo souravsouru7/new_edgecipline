@@ -1,184 +1,151 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
-import { Navbar } from "@/components/nav/Navbar";
-import { SiteFooter } from "@/components/SiteFooter";
-import { RevealObserver } from "@/components/motion/RevealObserver";
-import { PlanCards } from "@/components/pricing/PlanCards";
-import { PlanCompare } from "@/components/pricing/PlanCompare";
-import { PricingFaq } from "@/components/pricing/PricingFaq";
-import { WAITLIST_HREF } from "@/data/features";
-import { BRAND_NAME, LAUNCH_STATUS_SHORT, OG_LOCALE, TWITTER_DEFAULTS, SOFTWARE_ID, WEBSITE_ID, absoluteUrl, jsonLd } from "@/data/brand";
-import styles from "@/components/pricing/Pricing.module.css";
+import { NextPages, PageHero, Section } from "@/components/site/blocks";
+import { SiteShell } from "@/components/site/SiteShell";
+import { EvidenceLabel } from "@/components/site/ui";
+import p from "@/components/site/pages.module.css";
+import s from "@/components/site/site.module.css";
+import { absoluteUrl, jsonLd } from "@/data/brand";
+import { PRICING_FOOTNOTE, billing, compareRows, freePlan, lifecycle, pricingFaqs, proLines, proPlans } from "@/data/pricing";
+import { pageGraph, pageMeta } from "@/lib/page-meta";
 
-const css = (name: string) => styles[name] || name;
-
-const title = "Pricing — Edgecipline Plans & Launch Waitlist";
+const path = "/pricing";
+const title = "Pricing — Free Plan and Pro from ₹349 | Edgecipline";
 const description =
-  "Edgecipline pricing: ₹349 for 1 month, ₹899 for 3 months or ₹1,499 for 6 months. Every paid plan includes all features. Public launch coming soon.";
+  "Edgecipline pricing: a Free plan for life (2 Forex + 2 Indian trades, 5 AI Coach questions a week) and Pro at ₹349 for 1 month, ₹899 for 3 months or ₹1,499 for 6 months. Plans become available at public launch.";
 
-  /* No `images` here on purpose: `opengraph-image.tsx` in this segment
-     generates the card, and an explicit `images` in metadata would override
-     the file convention and put the generic sitewide card back. Twitter has
-     no separate `twitter-image` because the crop is identical — 1200x630,
-     summary_large_image — and X falls back to og:image, so a second file
-     would be the same picture generated twice. */
-export const metadata: Metadata = {
-  title: { absolute: title },
+export const metadata = pageMeta({ path, title, description });
+
+const graph = pageGraph({
+  path,
+  title,
   description,
-  alternates: { canonical: absoluteUrl("/pricing") },
-  openGraph: {
-    siteName: BRAND_NAME,
-    locale: OG_LOCALE,
-    title,
-    description:
-      "Edgecipline plans from ₹349 for 1 month. Every paid plan includes all features, and free users get 2 AI screenshot extractions. Public launch coming soon.",
-    type: "website",
-    url: absoluteUrl("/pricing"),
-  },
-  twitter: {
-    ...TWITTER_DEFAULTS,
-    card: "summary_large_image",
-    title: "Edgecipline Pricing — From ₹349/month",
-    description:
-      "Standard ₹349/1mo · Professional ₹899/3mo · Ultimate ₹1,499/6mo. All features on every plan. Public launch coming soon.",
-  },
-};
-
-/**
- * /pricing
- *
- * No Product / Offer / AggregateOffer markup: this marketing site has no
- * public checkout or payment route. Offer markup carries an implicit
- * claim that the product can be bought, so emitting it would misrepresent the
- * real business state. The prices in the visible copy are accurate; re-add
- * Offer nodes (with a real `availability` and `priceValidUntil`) only once a
- * genuine public purchase flow ships.
- *
- * Everything that carries content is a Server Component. The only client code
- * is the comparison table's plan picker and the FAQ accordion.
- */
-/**
- * Still no Product / Offer / AggregateOffer, for the reason documented above:
- * there is no public checkout here. This is a WebPage plus a breadcrumb, nothing that
- * implies the product can be bought today.
- */
-const pricingGraph = {
-  "@context": "https://schema.org",
-  "@graph": [
+  crumb: "Pricing",
+  extra: [
     {
-      "@type": "WebPage",
-      "@id": `${absoluteUrl("/pricing")}#webpage`,
-      url: absoluteUrl("/pricing"),
-      name: title,
-      description,
-      isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": SOFTWARE_ID },
-      inLanguage: "en-IN",
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Pricing", item: absoluteUrl("/pricing") },
-      ],
+      "@type": "FAQPage",
+      "@id": `${absoluteUrl(path)}#faq`,
+      mainEntity: pricingFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
   ],
-};
+});
 
 export default function PricingPage() {
   return (
-    <div className={`${css("ppPage")} ppPage`}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(pricingGraph) }}
+    <SiteShell launchCta="06">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
+
+      <PageHero
+        label="Pricing"
+        title={["Start free.", "Upgrade when the journal earns it."]}
+        lede={
+          <p>
+            The Free plan is free for life — no trial clock. Pro removes the trade limit and the weekly coach quota. Every plan includes the full analytics on your own trades.
+          </p>
+        }
+        secondary={["Compare plans", "#compare"]}
+        chips={["Prices in INR", "Plans available at public launch"]}
       />
 
-      <a className={css("ppSkip")} href="#plans">
-        Skip to plans
-      </a>
-
-      <RevealObserver />
-      <Navbar />
-
-      <section className={css("ppHero")} aria-labelledby="pricing-title">
-        <div className={css("ppHeroGlow")} aria-hidden="true" />
-        <div className={css("ppGrid")} aria-hidden="true" />
-
-        <div className={css("ppInner")}>
-          <div className={css("ppHeroInner")}>
-            <nav aria-label="Breadcrumb">
-              <ol className={css("ppCrumbs")}>
-                <li>
-                  <Link href="/">Home</Link>
-                </li>
-                <li aria-hidden="true">
-                  <ChevronRight size={14} />
-                </li>
-                <li aria-current="page">Pricing</li>
-              </ol>
-            </nav>
-
-            <p className={css("ppLabel")} data-reveal="fade">
-              <i aria-hidden="true" />
-              Pricing
-            </p>
-
-            <h1 id="pricing-title" className={css("ppTitle")}>
-              <span data-reveal>Invest in your</span>
-              <span data-reveal style={{ ["--mo-delay" as string]: ".09s" }}>
-                <em>discipline.</em>
-              </span>
-            </h1>
-
-            <p className={css("ppLede")} data-reveal style={{ ["--mo-delay" as string]: ".18s" }}>
-              Every plan includes the same features. Choose the billing term that fits you.
-            </p>
+      {/* ── 02 Plans ───────────────────────────────────────────────── */}
+      <section className={`${s.section} ${s.ink2}`} id="plans" aria-labelledby="plans-title">
+        <div className={s.wrap}>
+          <EvidenceLabel n="02">Plans</EvidenceLabel>
+          <h2 id="plans-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">Two plans. <em>No hidden tiers.</em></h2>
+          <div className={s.priceGrid}>
+            <article className={s.plan} aria-labelledby="plan-free" data-anim="rise">
+              <p className={s.planName} id="plan-free">{freePlan.name}</p>
+              <p className={s.planPrice}>{freePlan.price}<span>{freePlan.term}</span></p>
+              <ul>{freePlan.lines.map((l) => <li key={l}><Check size={14} aria-hidden="true" />{l}</li>)}</ul>
+            </article>
+            <article className={`${s.plan} ${s.planPro}`} aria-labelledby="plan-pro" data-anim="rise">
+              <p className={s.planName} id="plan-pro">Pro</p>
+              <table className={s.terms}>
+                <caption className={s.srOnly}>Pro plan terms</caption>
+                <thead><tr><th scope="col">Term</th><th scope="col">Price</th><th scope="col">Works out to</th></tr></thead>
+                <tbody>
+                  {proPlans.map((pl) => (
+                    <tr key={pl.term}><th scope="row">{pl.term} <span style={{ color: "var(--muted)", fontSize: 12 }}>· {pl.days} days</span></th><td>{pl.price}</td><td>{pl.perMonth}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <ul>
+                {proLines.map((l) => <li key={l}><Check size={14} aria-hidden="true" />{l}</li>)}
+                <li><Check size={14} aria-hidden="true" />Pro-only missions</li>
+                <li><Check size={14} aria-hidden="true" />Everything in Free</li>
+              </ul>
+              <a className={s.btn} href="#waitlist" style={{ marginTop: 20, width: "100%" }}>Get notified at launch <ArrowRight size={16} aria-hidden="true" /></a>
+            </article>
           </div>
+          <p className={s.fine}>{PRICING_FOOTNOTE}</p>
         </div>
       </section>
 
-      <main>
-        <PlanCards />
-        <PlanCompare />
-        <PricingFaq />
-      </main>
-
-      <section className={css("ppCta")} aria-labelledby="pricing-cta-title">
-        <div className={css("ppCtaGlow")} aria-hidden="true" />
-        <div className={css("ppInner")}>
-          <div className={css("ppCtaInner")}>
-            <p className={css("ppLabel")} data-reveal="fade">
-              <i aria-hidden="true" />
-              {LAUNCH_STATUS_SHORT}
-            </p>
-
-            <h2 id="pricing-cta-title" data-reveal>
-              Join the free launch waitlist.
-            </h2>
-
-            <p data-reveal style={{ ["--mo-delay" as string]: ".1s" }}>
-              Android testing is underway with a limited group of users, and iOS is in development. Get notified when the official launch happens. No credit card required.
-            </p>
-
-            <div
-              className={css("ppCtaActions")}
-              data-reveal
-              style={{ ["--mo-delay" as string]: ".18s" }}
-            >
-              <Link className="waitlist" href={WAITLIST_HREF}>
-                Join Free Waitlist <span aria-hidden="true">→</span>
-              </Link>
-              <Link className="demo" href="/features">
-                See all 14 features
-                <Sparkles aria-hidden="true" size={18} />
-              </Link>
-            </div>
-          </div>
+      {/* ── 03 Compare ─────────────────────────────────────────────── */}
+      <Section id="compare" n="03" label="Free vs Pro" title={["What each plan includes,", "line by line."]}>
+        <div className={p.tableWrap}>
+          <table className={p.table}>
+            <caption className={s.srOnly}>Free and Pro compared</caption>
+            <thead><tr><th scope="col">Capability</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+            <tbody>
+              {compareRows.map(([k, free, pro]) => (
+                <tr key={k}><th scope="row">{k}</th><td>{free}</td><td style={{ color: "var(--text)" }}>{pro}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
-      <SiteFooter />
-    </div>
+        <p className={s.fine}>Not sure what emotional trades might be costing you? Try the <Link href="/#calculator">mistake cost calculator</Link> — it uses only your own estimates.</p>
+      </Section>
+
+      {/* ── 04 Billing ─────────────────────────────────────────────── */}
+      <Section id="billing" n="04" tone="paper" label="Billing and subscriptions" title={["Pay where you use it.", "One Pro status everywhere."]}>
+        <ol className={s.outcomes}>
+          {billing.map((b, i) => (
+            <li key={b.where} data-anim="rise">
+              <span>{String(i + 1).padStart(2, "0")} · {b.system}</span>
+              <h3>{b.where}</h3>
+              <p>{b.detail}</p>
+            </li>
+          ))}
+          <li data-anim="rise">
+            <span>04 · Your data</span>
+            <h3>Always yours</h3>
+            <p>Upgrading or letting Pro end never deletes a trade.</p>
+          </li>
+        </ol>
+        <ul className={p.stepPoints} style={{ marginTop: 40 }}>
+          {lifecycle.map(([k, v]) => <li key={k} data-anim="rise"><strong>{k}.</strong> {v}</li>)}
+        </ul>
+      </Section>
+
+      {/* ── 05 FAQ ─────────────────────────────────────────────────── */}
+      <Section
+        id="faq"
+        n="05"
+        tone="ink2"
+        layout="split"
+        label="Pricing questions"
+        title={["Plans,", "answered plainly."]}
+        lead={<p>More in the <Link href="/faq">full FAQ</Link>.</p>}
+      >
+        <div className={s.faq}>
+          {pricingFaqs.map((f) => (
+            <details key={f.q} data-anim="rise">
+              <summary>{f.q}<span aria-hidden="true" /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </Section>
+
+      <NextPages
+        links={[
+          ["Features", "What Pro unlocks more of", "/features"],
+          ["FAQ", "Everything else", "/faq"],
+          ["Contact", "Talk to the team", "/contact"],
+        ]}
+      />
+    </SiteShell>
   );
 }

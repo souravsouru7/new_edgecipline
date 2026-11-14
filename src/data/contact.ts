@@ -1,7 +1,6 @@
 /**
- * /contact content, taken from the previous site's copy deck:
- * `edgeclipine/site-content.md` → "# Contact Page", with the form's field
- * labels, placeholders and topic list from its `ContactClient.tsx`.
+ * /contact content: the support address, response time, form topics,
+ * official social profiles and company details.
  *
  * ── How the form submits, and why ───────────────────────────────────────────
  * The form posts to `/api/contact`, which validates the submission before
@@ -14,12 +13,19 @@ export const CONTACT_EMAIL = "support@edgecipline.com";
 export const RESPONSE_TIME = "We respond within 24–48 hours on business days.";
 
 export const INTRO =
-  "Questions about Edgecipline, the waitlist, features, or partnerships — reach out and we’ll respond within 24–48 hours.";
+  "Questions about Edgecipline, launch updates, features, pricing or partnerships — reach out and we’ll respond within 24–48 hours on business days.";
 
-/** Topics, exactly as the old select offered them. */
+/**
+ * Public WhatsApp chat link (https://wa.me/<number>). The app has in-app
+ * WhatsApp contact (PRD §9.17), but no public number has been supplied for the
+ * website yet — the channel stays hidden until this is set.
+ */
+export const WHATSAPP_URL: string | null = null;
+
+/** Topics offered in the contact form. */
 export const topics = [
   "General question",
-  "Waitlist & early access",
+  "Launch updates",
   "Product features",
   "Pricing",
   "Partnership / collaboration",
@@ -30,8 +36,7 @@ export const topics = [
 export type SocialId = "x" | "linkedin" | "instagram" | "youtube";
 
 /**
- * The four profiles the old site linked and listed in its schema `sameAs`.
- * Handles are from the copy deck; the URLs are from the old `lib/brand.ts`.
+ * The official social profiles, also listed in the Organization `sameAs`.
  */
 export const socials: readonly { id: SocialId; label: string; handle: string; href: string }[] = [
   { id: "x", label: "Twitter / X", handle: "@edgecipline", href: "https://twitter.com/edgecipline" },

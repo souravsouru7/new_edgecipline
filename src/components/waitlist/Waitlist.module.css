@@ -1,27 +1,19 @@
 /* ==========================================================================
-   The waitlist form
-
-   These names are hashed like any CSS Module. WaitlistForm also emits the
-   plain names, so the dialog re-skin (`.edg-dialog .wlField` in
-   reference-landing.css and reference-theme.css) can override them. Prefix: `wl`.
-
-   The form sits inside the home page's closing scene, which is already a busy
-   image, so the surface is solid enough to read against it rather than
-   translucent.
+   The waitlist form — on the marketing site's dark evidence-journal tokens
+   (declared on :root in components/site/site-global.css, so the form looks
+   the same inside a page and inside the top-level dialog). Prefix: `wl`.
    ========================================================================== */
 
 .wlForm {
   display: grid;
   gap: 14px;
   width: 100%;
-  padding: clamp(20px, 2.2vw, 30px);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(170deg, rgba(20, 34, 52, .94), rgba(8, 13, 24, .96));
-  box-shadow:
-    inset 0 1px 0 rgba(226, 231, 239, .07),
-    0 0 0 1px rgba(57, 255, 136, .08),
-    0 28px 70px rgba(2, 4, 10, .5);
+  padding: clamp(20px, 2.4vw, 32px);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  background: var(--ink-2);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+  font-family: var(--ui);
 }
 
 .wlRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -29,15 +21,15 @@
 .wlField { display: grid; gap: 6px; min-width: 0; }
 
 .wlField label {
-  color: var(--text-3);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
+  color: var(--muted);
+  font-family: var(--data);
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
 
-.wlReq { color: var(--mint); }
+.wlReq { color: var(--green); }
 
 .wlField input,
 .wlField select {
@@ -45,44 +37,43 @@
   min-height: 50px;
   padding: 12px 14px;
   color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: rgba(5, 9, 20, .8);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background-color: var(--ink);
   font: inherit;
-  font-size: var(--step-0);
+  font-family: var(--ui);
+  font-size: 16px;
   transition: border-color .2s ease;
 }
 
-.wlField input::placeholder { color: var(--text-3); }
-.wlField input:hover, .wlField select:hover { border-color: var(--blue); }
+.wlField input::placeholder { color: #77818a; }
+.wlField input:hover, .wlField select:hover { border-color: rgba(22, 199, 132, .5); }
 
 .wlField input:focus-visible,
 .wlField select:focus-visible {
-  border-color: var(--mint);
-  outline: 2px solid rgba(0,239,104, .3);
+  border-color: var(--green);
+  outline: 2px solid rgba(22, 199, 132, .35);
   outline-offset: 1px;
 }
 
-/* Native select kept native: it keeps keyboard, type-to-search and the
-   platform picker on mobile. Only the arrow is redrawn. */
+/* Native select kept native (keyboard, type-to-search, mobile picker). Only
+   the arrow is redrawn. */
 .wlField select {
   appearance: none;
   padding-right: 38px;
   cursor: pointer;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--text-2) 50%),
-    linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
 
-/* Drawn by the operating system, not by this stylesheet, so these two stay
-   literal — a custom property does not reliably reach an <option>. */
-.wlField select option { color: #0b1222; background: #edf0f5; }
+/* Drawn by the operating system: keep literal colours. */
+.wlField select option { color: #0f1923; background: #f0eee9; }
 
-/* The honeypot. Off-screen rather than display:none, because some bots skip
-   fields they can tell are hidden. */
+/* The honeypot: off-screen rather than display:none. */
 .wlTrap {
   position: absolute;
   width: 1px;
@@ -97,12 +88,11 @@
   align-items: center;
   gap: 7px;
   margin: 0;
-  color: #ffb4a2;
-  font-size: var(--step--1);
+  color: #ff8f8c;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.45;
 }
-
 .wlError svg { flex: none; }
 
 .wlSubmit {
@@ -110,27 +100,24 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 54px;
+  min-height: 52px;
   margin-top: 4px;
   padding: 0 22px;
-  color: var(--on-green);
+  color: #04150d;
   border: 0;
   border-radius: 999px;
   background: var(--green);
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: var(--step-0);
+  font-family: var(--ui);
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
-  box-shadow: 0 0 0 1px rgba(183,255,214, .3) inset, 0 0 23px rgba(0,239,104, .2);
+  transition: background .2s ease, transform .2s ease, opacity .2s ease;
 }
-
-.wlSubmit:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(226, 255, 237, .5) inset, 0 12px 32px rgba(57, 255, 136, .3); }
+.wlSubmit:hover { background: #2fe09c; transform: translateY(-1px); }
+.wlSubmit:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .wlSubmit[disabled] { opacity: .72; cursor: progress; transform: none; }
 
 .wlSpin { animation: wl-spin 900ms linear infinite; }
-
 @keyframes wl-spin { to { rotate: 360deg; } }
 
 .wlNote {
@@ -138,12 +125,11 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  color: var(--text-3);
-  font-size: var(--step--1);
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.6;
 }
-
-.wlNote svg { flex: none; margin-top: 2px; color: var(--mint); }
+.wlNote svg { flex: none; margin-top: 3px; color: var(--green); }
 
 /* ---- Confirmation ------------------------------------------------------- */
 
@@ -154,10 +140,9 @@
   align-items: start;
   width: 100%;
   padding: clamp(22px, 2.4vw, 30px);
-  border: 1px solid rgba(57, 255, 136, .38);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(150deg, rgba(0,239,104, .14), rgba(4,8,16, .92));
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+  border: 1px solid rgba(22, 199, 132, .5);
+  border-radius: 18px;
+  background: var(--ink-2);
 }
 
 .wlDoneMark {
@@ -165,15 +150,13 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  color: var(--on-green);
-  border-radius: var(--radius-sm);
+  color: #04150d;
+  border-radius: 10px;
   background: var(--green);
 }
 
-.wlDone b { display: block; color: var(--text); font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; letter-spacing: -.02em; }
-.wlDone p { margin: 8px 0 0; color: var(--text-2); font-size: var(--step-0); line-height: 1.6; }
-
-/* ---- Responsive --------------------------------------------------------- */
+.wlDone b { display: block; color: var(--text); font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.wlDone p { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 
 @media (max-width: 560px) {
   .wlRow { grid-template-columns: minmax(0, 1fr); }

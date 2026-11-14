@@ -1,255 +1,109 @@
-import type { CSSProperties } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Briefcase, Building2, Camera, ChevronRight, Mail, Sparkles, SquarePlay, X } from "lucide-react";
+import { ArrowUpRight, Building2, LifeBuoy, Mail, MessageCircle, Share2 } from "lucide-react";
 
-import { Navbar } from "@/components/nav/Navbar";
-import { SiteFooter } from "@/components/SiteFooter";
-import { RevealObserver } from "@/components/motion/RevealObserver";
 import { ContactForm } from "@/components/contact/ContactForm";
-import {
-  company,
-  CONTACT_EMAIL,
-  INTRO,
-  RESPONSE_TIME,
-  socials,
-  type SocialId,
-} from "@/data/contact";
-import { WAITLIST_HREF } from "@/data/features";
-import { BRAND_NAME, OG_LOCALE, TWITTER_DEFAULTS, ORGANIZATION_ID, OG_IMAGE_PATH, OG_IMAGE_SIZE, absoluteUrl } from "@/data/brand";
-import styles from "@/components/contact/Contact.module.css";
+import { NextPages, PageHero, Section } from "@/components/site/blocks";
+import { SiteShell } from "@/components/site/SiteShell";
+import p from "@/components/site/pages.module.css";
+import s from "@/components/site/site.module.css";
+import { ORGANIZATION_ID, jsonLd } from "@/data/brand";
+import { CONTACT_EMAIL, INTRO, RESPONSE_TIME, WHATSAPP_URL, company, socials } from "@/data/contact";
+import { pageGraph, pageMeta } from "@/lib/page-meta";
 
-const css = (name: string) => styles[name] || name;
-const vars = (value: Record<string, string | number>) => value as CSSProperties;
-
-const url = absoluteUrl;
-
-const title = "Contact Edgecipline — Get in Touch";
+const path = "/contact";
+const title = "Contact & Support | Edgecipline";
 const description =
-  "Questions about Edgecipline, the AI trading journal? Contact the team about the waitlist, features, pricing or partnerships. We reply within 24–48 hours.";
+  "Contact Edgecipline Private Limited: email support@edgecipline.com or send a message about the product, launch updates, pricing, partnerships or press. We reply within 24–48 hours on business days.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: url("/contact") },
-  openGraph: {
-    siteName: BRAND_NAME,
-    locale: OG_LOCALE,
-    title,
-    description: "Have a question about Edgecipline? Reach out — we respond within 24–48 hours.",
-    type: "website",
-    url: url("/contact"),
-    images: [{ url: OG_IMAGE_PATH, ...OG_IMAGE_SIZE }],
-  },
-  twitter: {
-    ...TWITTER_DEFAULTS,
-    card: "summary_large_image",
-    title,
-    description: "Have a question? We respond to every message within 24–48 hours.",
-    images: [OG_IMAGE_PATH],
-  },
-};
+export const metadata = pageMeta({ path, title, description });
 
-/**
- * lucide-react v1 dropped its brand icons, and drawing someone else's logo
- * from memory is how you ship a wrong one — so these are the closest generic
- * marks. Instagram and YouTube match what the sidebar's social row already
- * uses, so the two stay consistent.
- */
-const SOCIAL_ICONS: Record<SocialId, typeof Mail> = {
-  x: X,
-  linkedin: Briefcase,
-  instagram: Camera,
-  youtube: SquarePlay,
-};
+const graph = pageGraph({ path, title, description, crumb: "Contact", type: "ContactPage" });
+Object.assign(graph["@graph"][0] as Record<string, unknown>, { about: { "@id": ORGANIZATION_ID }, mainEntity: { "@id": ORGANIZATION_ID } });
 
-/**
- * /contact
- *
- * SEO notes:
- *
- *   * `ContactPage` + `Organization` + `BreadcrumbList`. The Organization node
- *     carries a `contactPoint` with the real support address, and `sameAs`
- *     lists the four profiles the page itself links to — a profile that is not
- *     linked from the page does not belong in `sameAs`.
- *   * The address is in the HTML as a real `mailto:` link and as plain text,
- *     not assembled in JavaScript, so it is readable without running any.
- *   * One `h1`; the channel blocks and the form are `h2`s under it.
- *
- * Only the form is a client island. Everything that carries contact
- * information is server-rendered.
- */
+const resources = [
+  ["FAQ", "Answers about markets, extraction, the AI Coach, pricing and privacy.", "/faq"],
+  ["How it works", "The workflow from screenshot to coaching, step by step.", "/how-it-works"],
+  ["Privacy Policy", "What is collected, why, and how it is stored.", "/privacy"],
+  ["Account deletion", "How to permanently delete your account and data.", "/delete-account"],
+] as const;
+
 export default function ContactPage() {
-  const graph = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ContactPage",
-        "@id": `${url("/contact")}#webpage`, url: url("/contact"),
-        name: title,
-        description,
-        inLanguage: "en-IN",
-        // The Organization (name, address, contact point, profiles) is the
-        // sitewide node in app/layout.tsx; restating it here gave it a second,
-        // conflicting name.
-        about: { "@id": ORGANIZATION_ID },
-        mainEntity: { "@id": ORGANIZATION_ID },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: url("/") },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Contact",
-            item: url("/contact"),
-          },
-        ],
-      },
-    ],
-  };
-
   return (
-    <div className={`${css("ctPage")} ctPage`}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }}
+    <SiteShell launchCta="04">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
+
+      <PageHero
+        label="Contact & support"
+        title={["We read", "every message."]}
+        lede={<p>{INTRO}</p>}
+        ctas={false}
+        chips={["Reply in 24–48 hours", "Business days", company.country]}
       />
 
-      <a className={css("ctSkip")} href="#reach-us">
-        Skip to contact details
-      </a>
-
-      <RevealObserver />
-      <Navbar />
-
-      <section className={css("ctHero")} aria-labelledby="contact-title">
-        <div className={css("ctHeroGlow")} aria-hidden="true" />
-        <span className={css("ctHeroRule")} aria-hidden="true" />
-
-        <div className={css("ctInner")}>
-          <div className={css("ctHeroInner")}>
-            <nav aria-label="Breadcrumb">
-              <ol className={css("ctCrumbs")}>
+      {/* ── 02 Channels + form ─────────────────────────────────────── */}
+      <section className={`${s.section} ${s.ink2}`} id="reach-us" aria-labelledby="reach-title">
+        <div className={`${s.wrap} ${s.split}`}>
+          <div className={`${s.splitHead} ${s.stickyHead}`}>
+            <p className={s.label} data-anim="label"><span className={s.labelNum}>§02</span><span className={s.labelRule} aria-hidden="true" /><span>Reach us</span></p>
+            <h2 id="reach-title" className={s.h2} style={{ fontSize: "clamp(30px, 3.6vw, 52px)" }}>Pick the channel <em>that suits you.</em></h2>
+            <ul className={p.channels} style={{ marginTop: 32 }}>
+              <li>
+                <Mail size={20} aria-hidden="true" />
+                <strong>Email</strong>
+                <span><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · {RESPONSE_TIME}</span>
+              </li>
+              {WHATSAPP_URL && (
                 <li>
-                  <Link href="/">Home</Link>
+                  <MessageCircle size={20} aria-hidden="true" />
+                  <strong>WhatsApp</strong>
+                  <span><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Chat with the team</a></span>
                 </li>
-                <li aria-hidden="true">
-                  <ChevronRight size={14} />
-                </li>
-                <li aria-current="page">Contact</li>
-              </ol>
-            </nav>
-
-            <p className={css("ctLabel")} data-reveal="fade">
-              <i aria-hidden="true" />
-              Get in Touch
-            </p>
-
-            <h1 id="contact-title" className={css("ctTitle")} data-reveal>
-              We read every message.
-            </h1>
-
-            <p className={css("ctLede")} data-reveal style={vars({ "--mo-delay": ".1s" })}>
-              {INTRO}
-            </p>
+              )}
+              <li>
+                <LifeBuoy size={20} aria-hidden="true" />
+                <strong>Inside the app</strong>
+                <span>Once you use Edgecipline, the help centre, support tickets and WhatsApp chat are built in.</span>
+              </li>
+              <li>
+                <Share2 size={20} aria-hidden="true" />
+                <strong>Social</strong>
+                <span>
+                  {socials.map((so, i) => (
+                    <span key={so.id}>{i > 0 && " · "}<a href={so.href} target="_blank" rel="me noopener noreferrer">{so.label}</a></span>
+                  ))}
+                </span>
+              </li>
+              <li>
+                <Building2 size={20} aria-hidden="true" />
+                <strong>{company.name}</strong>
+                <span>{company.country} · {company.note}</span>
+              </li>
+            </ul>
           </div>
+          <div data-anim="rise"><ContactForm /></div>
         </div>
       </section>
 
-      <main className={css("ctBody")} id="reach-us">
-        <div className={css("ctInner")}>
-          <div className={css("ctLayout")}>
-            <div className={css("ctAside")}>
-              <section className={css("ctEmailCard")} aria-labelledby="email-title" data-reveal>
-                <h2 className={css("ctBlockTitle")} id="email-title">
-                  Email
-                </h2>
-                <div className={css("ctEmailRow")}>
-                  <a className={css("ctEmail")} href={`mailto:${CONTACT_EMAIL}`}>
-                    <Mail aria-hidden="true" size={18} />
-                    {CONTACT_EMAIL}
-                  </a>
-                </div>
-                <p>{RESPONSE_TIME}</p>
-              </section>
+      {/* ── 03 Help resources ──────────────────────────────────────── */}
+      <Section id="help" n="03" label="Help resources" title={["Maybe it’s already", "answered."]}>
+        <ul className={s.indexGrid}>
+          {resources.map(([name, text, href], i) => (
+            <li key={href} data-anim="rise">
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              <strong><Link href={href} style={{ textDecoration: "none" }}>{name} <ArrowUpRight size={13} aria-hidden="true" style={{ color: "var(--green)" }} /></Link></strong>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-              <section className={css("ctCard")} aria-labelledby="social-title" data-reveal style={vars({ "--mo-delay": ".06s" })}>
-                <h2 className={css("ctBlockTitle")} id="social-title">
-                  Social
-                </h2>
-                <ul className={css("ctSocials")}>
-                  {socials.map((social) => {
-                    const Icon = SOCIAL_ICONS[social.id];
-                    return (
-                      <li key={social.id}>
-                        <a href={social.href} target="_blank" rel="me noopener noreferrer">
-                          <span className={css("ctSocialMark")} aria-hidden="true">
-                            <Icon size={16} />
-                          </span>
-                          <span>{social.label}</span>
-                          <span>{social.handle}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-
-              <section className={css("ctCard")} aria-labelledby="company-title" data-reveal style={vars({ "--mo-delay": ".12s" })}>
-                <h2 className={css("ctBlockTitle")} id="company-title">
-                  Company
-                </h2>
-                <address className={css("ctCompany")}>
-                  <b>
-                    <Building2 aria-hidden="true" size={14} style={{ marginRight: 7, verticalAlign: -2 }} />
-                    {company.name}
-                  </b>
-                  <span>{company.country}</span>
-                  <span className={css("ctCompanyNote")}>{company.note}</span>
-                </address>
-              </section>
-            </div>
-
-            <div data-reveal="from-right">
-              <ContactForm />
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <section className={css("ctCta")} aria-labelledby="contact-cta-title">
-        <div className={css("ctCtaGlow")} aria-hidden="true" />
-        <div className={css("ctInner")}>
-          <div className={css("ctCtaInner")}>
-            <p className={css("ctLabel")} data-reveal="fade">
-              <i aria-hidden="true" />
-              Public Launch Coming Soon
-            </p>
-
-            <h2 id="contact-cta-title" data-reveal>
-              Or skip the question and join the list.
-            </h2>
-
-            <p data-reveal style={vars({ "--mo-delay": ".1s" })}>
-              The waitlist is free. Join to hear when Edgecipline officially launches and receive
-              product and plan updates.
-            </p>
-
-            <div className={css("ctCtaActions")} data-reveal style={vars({ "--mo-delay": ".18s" })}>
-              <Link className="waitlist" href={WAITLIST_HREF}>
-                Join Waitlist <span aria-hidden="true">→</span>
-              </Link>
-              <Link className="demo" href="/faq">
-                Read the FAQ
-                <Sparkles aria-hidden="true" size={18} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-      <SiteFooter />
-    </div>
+      <NextPages
+        links={[
+          ["About", "Who we are", "/about"],
+          ["FAQ", "Quick answers", "/faq"],
+          ["Pricing", "Free and Pro", "/pricing"],
+        ]}
+      />
+    </SiteShell>
   );
 }

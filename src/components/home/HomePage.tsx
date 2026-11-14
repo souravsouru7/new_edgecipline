@@ -2,32 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Minus } from "lucide-react";
 
-import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
-import { LAUNCH_STATUS } from "@/data/brand";
 import {
   freePlan, hero, homeFaq, introFlow, isList, isNotList, missingQuestions, outcomes, pillars,
   proLines, proPlans, reality, routine, tourStops, workflowNotes, workflowScreens, workflowSteps,
   type Pillar, type Screen,
 } from "@/data/home";
+import { SiteShell } from "@/components/site/SiteShell";
+import { EvidenceLabel, FeatureIcon, ScreenSlot } from "@/components/site/ui";
+import s from "@/components/site/site.module.css";
 import { Assessment } from "./Assessment";
 import { BehaviourTrace, FourDimensions } from "./diagrams";
-import { bricolage, instrument, jakarta, jetbrains } from "./fonts";
-import { HomeFooter } from "./HomeFooter";
-import { HomeHeader } from "./HomeHeader";
 import { HeroDevice } from "./HeroDevice";
-import { HomeMotion } from "./HomeMotion";
 import { HomeOpener } from "./HomeOpener";
 import { Marquee } from "./Marquee";
 import { MistakeCalculator } from "./MistakeCalculator";
 import { ProductTour } from "./ProductTour";
-import { DemoTag, EvidenceLabel, FeatureIcon, ScreenSlot } from "./ui";
-import "./home-global.css";
-import s from "./home.module.css";
 
-const ROOT_ID = "home-root";
-
-/** Asset pack's behaviour/review map, as HTML bars so it reads at any width. */
-const COST_MAP = [["FOMO", 61], ["Revenge", 81], ["Fear", 46], ["Greed", 68], ["Broken rules", 89]] as const;
+/** PRD v3 §9.9 / §12.4: the behaviours Psychology Cost tracks. No sample values. */
+const COST_TAGS = ["FOMO", "Revenge", "Fear", "Greed", "Broken rules"] as const;
 
 /** Real screens the hero laptop moves through after the dashboard. */
 const HERO_CYCLE: Screen[] = [
@@ -36,9 +28,10 @@ const HERO_CYCLE: Screen[] = [
   tourStops.find((t) => t.id === "dna")?.screen,
 ].filter((x): x is Screen => !!x);
 
+/** The fields every trade record holds (PRD v3 §9.4) — facts, not sample values. */
 const HERO_RECORD = [
-  ["Instrument", "EURUSD"], ["Session", "London"], ["Setup", "Pullback"],
-  ["Entry basis", "Plan"], ["Mood", "Calm · 4/5"], ["Rules followed", "4 / 5"],
+  ["Instrument", "From screenshot"], ["Session", "When you traded"], ["Setup", "Your saved setup"],
+  ["Entry basis", "Plan / emotion"], ["Mood", "Rated 1–5"], ["Rules followed", "Setup score %"],
 ] as const;
 
 function PillarBody({ pillar }: { pillar: Pillar }) {
@@ -74,19 +67,17 @@ function PillarBody({ pillar }: { pillar: Pillar }) {
     case "psychology":
       return (
         <div className={s.psyGrid}>
-          <figure className={s.costMap} data-anim="bars">
+          <figure className={s.costMap}>
             <figcaption>
-              <span>Behaviour / review map</span>
-              <DemoTag>Illustrative shape — not real data</DemoTag>
+              <span>Psychology Cost tracks</span>
             </figcaption>
-            {COST_MAP.map(([label, pct]) => (
+            {COST_TAGS.map((label) => (
               <div key={label} className={s.costRow}>
                 <span>{label}</span>
-                <span className={s.costTrack}>
-                  <span className={s.costBar} data-bar="" style={{ "--w": `${pct}%` } as React.CSSProperties} />
-                </span>
+                <span className={s.costNote}>P&amp;L lost on trades you tagged</span>
               </div>
             ))}
+            <p className={s.costFoot}>0–100 cost score and your top three leaks · unlocks at about 10 tagged trades</p>
           </figure>
           <ul className={s.plainList}>
             {pillar.features.map(([name, text]) => <li key={name} data-anim="rise"><strong>{name}</strong> — {text}</li>)}
@@ -134,15 +125,8 @@ function PillarBody({ pillar }: { pillar: Pillar }) {
 }
 
 export function HomePage() {
-  const fontVars = [bricolage.variable, instrument.variable, jakarta.variable, jetbrains.variable].join(" ");
   return (
-    <div id={ROOT_ID} className={`home-page ${s.root} ${fontVars}`}>
-      <HomeOpener />
-      <HomeMotion rootId={ROOT_ID} />
-      <a className={s.skip} href="#main">Skip to content</a>
-      <HomeHeader />
-
-      <main id="main">
+    <SiteShell className="home-page" launchCta="13" before={<HomeOpener />} waitForOpener>
         {/* ── 01 Hero ─────────────────────────────────────────────── */}
         <section className={s.hero} id="top" aria-labelledby="hero-title">
           <div className={s.heroTextureWrap} data-anim="hero-texture" aria-hidden="true">
@@ -152,6 +136,9 @@ export function HomePage() {
             <div className={s.heroCopy}>
               <p className={s.kicker} data-anim="hero-fade"><span className={s.pulse} aria-hidden="true" />{hero.kicker}</p>
               <h1 id="hero-title" className={s.heroTitle} data-anim="hero-title">
+                {/* The coined brand name opens the h1, visibly, so search
+                    engines read "Edgecipline" as the page's subject. */}
+                <span className={s.heroBrand}>Edgecipline</span>
                 {hero.title[0]} <em>{hero.title[1]}</em>
               </h1>
               <p className={s.heroLede} data-anim="hero-fade">{hero.definition}</p>
@@ -170,9 +157,9 @@ export function HomePage() {
           </div>
 
           <div className={`${s.wrap} ${s.heroEvidence}`}>
-            <div className={s.heroPlate} data-anim="plate" aria-label="Illustration: a trade record becoming a behaviour trace" role="group">
+            <div className={s.heroPlate} data-anim="plate" aria-label="A trade record becoming a behaviour trace" role="group">
               <div className={s.record}>
-                <p className={s.recordHead}><span>Trade record / 0148</span><span>Execution → context → outcome</span></p>
+                <p className={s.recordHead}><span>Trade record</span><span>Execution → context → outcome</span></p>
                 <dl>
                   {HERO_RECORD.map(([k, v], i) => (
                     <div key={k} style={{ "--i": i } as React.CSSProperties}><dt>{k}</dt><dd data-anim="scramble">{v}</dd></div>
@@ -184,7 +171,6 @@ export function HomePage() {
                 <BehaviourTrace />
                 <p className={s.traceFoot}>Not a signal. Evidence from your own journal.</p>
               </div>
-              <DemoTag>Illustrative record — not real trade data</DemoTag>
             </div>
           </div>
         </section>
@@ -354,7 +340,7 @@ export function HomePage() {
           <div className={s.wrap}>
             <EvidenceLabel n="08">Interactive product tour</EvidenceLabel>
             <h2 id="tour-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">Walk through the app. <em>Journal to Trading DNA.</em></h2>
-            <p className={s.lead}>The application keeps its own light appearance; screens appear here as they look in the app. Every sample value is labelled as illustrative.</p>
+            <p className={s.lead}>Real screens from the Edgecipline app, in its own light appearance.</p>
             <div data-anim="rise"><ProductTour /></div>
           </div>
         </section>
@@ -438,31 +424,6 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* ── 13 Final CTA ────────────────────────────────────────── */}
-        <section className={`${s.section} ${s.final}`} id="launch-updates" aria-labelledby="final-title">
-          <div className={s.finalWords} aria-hidden="true">
-            <span data-anim="drift">Trade with discipline. Trade with discipline.</span>
-            <span data-anim="drift">Discipline over emotion. Discipline over emotion.</span>
-          </div>
-          <div className={`${s.wrap} ${s.finalGrid}`}>
-            <div>
-              <EvidenceLabel n="13">Get launch updates</EvidenceLabel>
-              <h2 id="final-title" className={s.statement} data-anim="rise-title">Be there when <em>Edgecipline launches.</em></h2>
-              <p className={s.lead}>{LAUNCH_STATUS}</p>
-              <ul className={s.finalPoints}>
-                <li>An email when the public launch happens.</li>
-                <li>Product and plan updates around launch.</li>
-                <li>Only your email is required — name, phone and experience are optional. See the <Link href="/privacy">Privacy Policy</Link>.</li>
-              </ul>
-            </div>
-            <div className={s.finalForm} data-anim="rise">
-              <WaitlistForm submitLabel="Get launch updates" />
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <HomeFooter />
-    </div>
+    </SiteShell>
   );
 }

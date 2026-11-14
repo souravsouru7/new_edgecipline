@@ -4,7 +4,7 @@ import { llmsFullTxt } from "@/lib/llms-txt";
  * GET /llms-full.txt
  *
  * The long companion to /llms.txt: every feature's full text, all the FAQ
- * answers, the plans, the founders and the article index in one document, so
+ * answers and the plans in one document, so
  * a retrieval tool can answer from a single fetch instead of crawling eleven
  * animated pages.
  *

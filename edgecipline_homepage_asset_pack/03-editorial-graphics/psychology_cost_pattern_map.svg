@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
-
-
-<defs><linearGradient id="p" x1="0" x2="1"><stop stop-color="#16C784" stop-opacity=".9"/><stop offset="1" stop-color="#16C784" stop-opacity=".1"/></linearGradient></defs>
-<g font-family="Arial">
-<text x="100" y="110" fill="#EAF4EF" font-size="34" letter-spacing="3">BEHAVIOUR / REVIEW MAP</text>
-<text x="100" y="155" fill="#A4ADB5" font-size="17">Use recorded trade context to investigate recurring patterns.</text>
-<text x="110" y="280" fill="#DCE8E1" font-size="21">FOMO</text><rect x="360" y="252" width="850" height="34" rx="17" fill="#1A2922"/><rect x="360" y="252" width="520" height="34" rx="17" fill="url(#p)"/><path d="M1250 246V294" stroke="#16C784" stroke-width="2" stroke-dasharray="3 5"/><text x="110" y="390" fill="#DCE8E1" font-size="21">REVENGE</text><rect x="360" y="362" width="850" height="34" rx="17" fill="#1A2922"/><rect x="360" y="362" width="690" height="34" rx="17" fill="url(#p)"/><path d="M1250 356V404" stroke="#16C784" stroke-width="2" stroke-dasharray="3 5"/><text x="110" y="500" fill="#DCE8E1" font-size="21">FEAR</text><rect x="360" y="472" width="850" height="34" rx="17" fill="#1A2922"/><rect x="360" y="472" width="390" height="34" rx="17" fill="url(#p)"/><path d="M1250 466V514" stroke="#16C784" stroke-width="2" stroke-dasharray="3 5"/><text x="110" y="610" fill="#DCE8E1" font-size="21">GREED</text><rect x="360" y="582" width="850" height="34" rx="17" fill="#1A2922"/><rect x="360" y="582" width="580" height="34" rx="17" fill="url(#p)"/><path d="M1250 576V624" stroke="#16C784" stroke-width="2" stroke-dasharray="3 5"/><text x="110" y="720" fill="#DCE8E1" font-size="21">BROKEN RULES</text><rect x="360" y="692" width="850" height="34" rx="17" fill="#1A2922"/><rect x="360" y="692" width="760" height="34" rx="17" fill="url(#p)"/><path d="M1250 686V734" stroke="#16C784" stroke-width="2" stroke-dasharray="3 5"/></g>
-</svg>

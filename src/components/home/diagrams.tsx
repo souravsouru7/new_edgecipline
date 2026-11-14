@@ -1,4 +1,4 @@
-import s from "./home.module.css";
+import s from "@/components/site/site.module.css";
 
 /**
  * Inline versions of the asset pack's editorial graphics
@@ -47,9 +47,9 @@ export function BehaviourTrace() {
  *
  * Built as real-looking record cards (the app's light card style) around a
  * central journal entry, so the idea reads as an actual product record rather
- * than an abstract diagram. Every value is illustrative and internally
- * consistent (0.10 lot EURUSD, 29 pips ≈ $29), and the board says so.
- * Field names follow PRD v3 §9.4. HomeMotion drives the pinned reveal through
+ * than an abstract diagram. Cards name the fields the app records and what
+ * each holds (PRD v3 §9.4, §9.6, §12.10) — no sample values, so nothing on
+ * the board can be mistaken for real trade data. HomeMotion drives the pinned reveal through
  * the data-node / data-link / data-core / data-check hooks.
  */
 
@@ -59,14 +59,6 @@ const LINKS = [
   // spokes (card → journal)
   "M17 17 L50 50", "M83 17 L50 50", "M83 83 L50 50", "M17 83 L50 50",
 ] as const;
-
-function Dots({ value, of = 5 }: { value: number; of?: number }) {
-  return (
-    <span className={s.dots} role="img" aria-label={`${value} of ${of}`}>
-      {Array.from({ length: of }, (_, i) => <i key={i} data-on={i < value || undefined} />)}
-    </span>
-  );
-}
 
 export function FourDimensions() {
   return (
@@ -82,49 +74,48 @@ export function FourDimensions() {
       </svg>
 
       <div className={`${s.recCard} ${s.posA}`} data-node="">
-        <p className={s.recHead}><span>Execution</span><b>EURUSD · Long</b></p>
+        <p className={s.recHead}><span>Execution</span><b>From your screenshot</b></p>
         <dl className={s.recRows}>
-          <div><dt>Size</dt><dd>0.10 lot</dd></div>
-          <div><dt>Entry</dt><dd>1.08420</dd></div>
-          <div><dt>Exit</dt><dd>1.08710</dd></div>
-          <div><dt>Stop loss</dt><dd>1.08250</dd></div>
-          <div><dt>Risk : reward</dt><dd>1 : 1.7</dd></div>
+          <div><dt>Instrument</dt><dd>Pair or symbol</dd></div>
+          <div><dt>Direction</dt><dd>Buy / sell</dd></div>
+          <div><dt>Size</dt><dd>Lots / quantity</dd></div>
+          <div><dt>Entry · exit</dt><dd>Prices</dd></div>
+          <div><dt>SL · TP</dt><dd>Risk : reward</dd></div>
         </dl>
       </div>
 
       <div className={`${s.recCard} ${s.posB}`} data-node="">
-        <p className={s.recHead}><span>Psychology</span><b>Before entry</b></p>
+        <p className={s.recHead}><span>Psychology</span><b>Your decision</b></p>
         <dl className={s.recRows}>
-          <div><dt>Entry basis</dt><dd><span className={s.pill}>Plan</span></dd></div>
-          <div><dt>Mood</dt><dd><Dots value={4} /></dd></div>
-          <div><dt>Confidence</dt><dd><Dots value={3} /></dd></div>
-          <div><dt>Emotion tags</dt><dd><span className={s.pill}>Calm</span><span className={s.pill}>Focused</span></dd></div>
+          <div><dt>Entry basis</dt><dd>Plan · emotion · impulsive</dd></div>
+          <div><dt>Mood · confidence</dt><dd>Each 1–5</dd></div>
+          <div><dt>Emotion tags</dt><dd>Your tags</dd></div>
+          <div><dt>Mistake · lesson</dt><dd>Your notes</dd></div>
         </dl>
       </div>
 
       <div className={`${s.recCard} ${s.posC}`} data-node="">
-        <p className={s.recHead}><span>Setup rules</span><b>Pullback</b></p>
+        <p className={s.recHead}><span>Setup rules</span><b>Your checklist</b></p>
         <ul className={s.recChecks}>
-          <li data-ok=""><i aria-hidden="true" />Trend aligned</li>
-          <li data-ok=""><i aria-hidden="true" />Pullback to level</li>
-          <li data-ok=""><i aria-hidden="true" />Confirmation candle</li>
-          <li><i aria-hidden="true" />News checked</li>
+          <li data-ok=""><i aria-hidden="true" />Pick a saved setup</li>
+          <li data-ok=""><i aria-hidden="true" />Tick the rules you followed</li>
+          <li data-ok=""><i aria-hidden="true" />Up to 20 rules per setup</li>
         </ul>
-        <p className={s.recScore}><span>Setup score</span><b>75%</b><span className={s.scoreBar}><span style={{ width: "75%" }} /></span></p>
+        <p className={s.recScore}><span>Setup score</span><b>rules followed ÷ rules</b></p>
       </div>
 
       <div className={`${s.recCard} ${s.posD}`} data-node="">
-        <p className={s.recHead}><span>P&amp;L</span><b>Closed</b></p>
-        <p className={s.recBig}>+$28.30</p>
+        <p className={s.recHead}><span>P&amp;L</span><b>The outcome</b></p>
         <dl className={s.recRows}>
-          <div><dt>Gross</dt><dd>+$29.00</dd></div>
-          <div><dt>Commission</dt><dd>−$0.70</dd></div>
-          <div><dt>Session</dt><dd>London</dd></div>
+          <div><dt>P&amp;L</dt><dd>Result</dd></div>
+          <div><dt>Costs</dt><dd>Commission · swap</dd></div>
+          <div><dt>Indian mode</dt><dd>Brokerage · STT · taxes</dd></div>
+          <div><dt>Session</dt><dd>When you traded</dd></div>
         </dl>
       </div>
 
       <div className={`${s.journalCard} ${s.posCenter}`} data-core="">
-        <p className={s.journalHead}><span className={s.journalDot} aria-hidden="true" />Journal entry #0148</p>
+        <p className={s.journalHead}><span className={s.journalDot} aria-hidden="true" />One journal entry</p>
         <ul>
           {["Execution", "Psychology", "Setup rules", "P&L"].map((d) => (
             <li key={d} data-check=""><i aria-hidden="true" />{d}<span>connected</span></li>
@@ -135,8 +126,8 @@ export function FourDimensions() {
       </div>
 
       <figcaption id="board-cap" className={s.boardCap}>
-        <span className={s.boardTag}>Illustrative record — not real trade data</span>
-        One trade with execution, psychology, setup rules and P&amp;L connected in a single journal entry.
+        <span className={s.boardTag}>The four parts of every trade record</span>
+        Execution, psychology, setup rules and P&amp;L connected in a single journal entry.
       </figcaption>
     </figure>
   );

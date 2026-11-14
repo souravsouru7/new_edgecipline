@@ -1,38 +1,28 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
-import { Navbar } from "@/components/nav/Navbar";
-import { SiteFooter } from "@/components/SiteFooter";
-import styles from "./Status.module.css";
-
-const css = (name: string) => styles[name] || name;
+import { SiteShell } from "@/components/site/SiteShell";
+import p from "@/components/site/pages.module.css";
+import s from "@/components/site/site.module.css";
 
 /**
- * The shell shared by `not-found.tsx` and `error.tsx`.
+ * The page shared by `not-found.tsx` and `error.tsx`: the full site shell with
+ * real navigation and a short list of ways onward, so a visitor (or crawler)
+ * that lands on a dead URL never hits a dead end. Next adds `noindex` to the
+ * 404 itself.
  *
- * Both are pages a visitor lands on by accident, and the single most useful
- * thing either can do is offer the way onward. So this is the full site shell
- * — real navbar, real footer, real internal links — rather than a bare
- * apology on an empty document.
- *
- * That matters for crawling too. An unknown `/blog/<typo>` returns a genuine
- * 404 (see `proxy.ts`), and Next injects `noindex` on it, so the page itself
- * is never indexed; but the links below keep a crawler that arrived on a
- * stale URL from hitting a dead end.
- *
- * It takes `children` rather than props for the body so the error boundary can
- * put a retry button where the 404 puts its links. A Server Component by
- * default; `error.tsx` is a Client Component and renders this through its
- * own tree, which is fine — nothing here holds state.
+ * `children` is the actions row, so the error boundary can put a retry button
+ * where the 404 puts its links.
  */
 
 /** Where to go instead. Short, and only routes that exist. */
 const DESTINATIONS = [
-  ["/features", "Features", "All fourteen capabilities, in detail."],
-  ["/pricing", "Pricing", "Three plans, every feature in each."],
-  ["/faq", "FAQ", "Twenty-eight questions, answered plainly."],
-  ["/blog", "Blog", "Trading psychology, journaling and risk."],
-  ["/about", "About", "Why Edgecipline is being built."],
+  ["/features", "Features", "Every capability, explained."],
+  ["/how-it-works", "How It Works", "From screenshot to coaching."],
+  ["/pricing", "Pricing", "Free for life, and Pro."],
+  ["/faq", "FAQ", "Questions, answered plainly."],
+  ["/about", "About", "Why Edgecipline exists."],
   ["/contact", "Contact", "Reach the team directly."],
 ] as const;
 
@@ -43,53 +33,41 @@ export function StatusPage({
   children,
   showLinks = true,
 }: {
-  /** The status label in the pill — "404", "Error". */
   code: string;
   title: string;
   lede: string;
-  /** The actions row: buttons, a retry, whatever the state calls for. */
   children?: ReactNode;
   showLinks?: boolean;
 }) {
   return (
-    <div className={css("stPage")}>
-      <Navbar />
-
-      <main className={css("stMain")} id="main">
-        <div className={css("stInner")}>
-          <p className={css("stCode")}>
-            <span className={css("stDot")} aria-hidden="true" />
-            {code}
-          </p>
-
-          <h1 className={css("stTitle")}>{title}</h1>
-          <p className={css("stLede")}>{lede}</p>
-
-          <div className={css("stActions")}>{children}</div>
-
-          {showLinks ? (
-            <nav className={css("stLinks")} aria-labelledby="status-links-title">
-              <h2 className={css("stLinksTitle")} id="status-links-title">
-                Try one of these
-              </h2>
-              <ul className={css("stGrid")}>
-                {DESTINATIONS.map(([href, label, blurb]) => (
-                  <li key={href}>
-                    <Link href={href}>
-                      <strong>{label}</strong>
-                      <span>{blurb}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+    <SiteShell launchCta={false}>
+      <section className={`${s.hero} ${p.pageHero}`} id="top" aria-labelledby="status-title">
+        <div className={s.wrap}>
+          <p className={s.kicker}><span className={s.pulse} aria-hidden="true" />{code}</p>
+          <h1 id="status-title" className={p.pageTitle}>{title}</h1>
+          <p className={p.pageLede}>{lede}</p>
+          <div className={s.ctaRow}>{children}</div>
         </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+      </section>
+      {showLinks && (
+        <section className={`${s.section} ${s.ink2}`} aria-labelledby="status-links-title">
+          <div className={s.wrap}>
+            <h2 id="status-links-title" className={s.label}><span className={s.labelNum}>§</span><span className={s.labelRule} aria-hidden="true" /><span>Try one of these</span></h2>
+            <ul className={s.indexGrid}>
+              {DESTINATIONS.map(([href, label, blurb], i) => (
+                <li key={href}>
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  <strong><Link href={href} style={{ textDecoration: "none" }}>{label} <ArrowUpRight size={13} aria-hidden="true" style={{ color: "var(--green)" }} /></Link></strong>
+                  <p>{blurb}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+    </SiteShell>
   );
 }
 
-export { css as statusCss, styles as statusStyles };
+/** Button classes for the actions row. */
+export const statusStyles = { stPrimary: s.btn, stGhost: s.btnGhost, stDigest: p.statusDigest } as const;

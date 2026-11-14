@@ -89,8 +89,6 @@ export const SITE_DESCRIPTION =
 export const LAUNCH_STATUS =
   "The Edgecipline web app is ready. Android testing is underway with a limited group of users, and the iOS app is in development. The official public launch across all platforms will follow once iOS is ready.";
 
-/** Short form for labels, badges and the waitlist CTAs. */
-export const LAUNCH_STATUS_SHORT = "Public launch coming soon";
 
 /**
  * The brand slogan, as it appears in the footer and on the Open Graph card.
@@ -110,6 +108,14 @@ export const BRAND_PROMISE ="Not just a journal — a discipline coach.";
 
 export const BRAND_ETYMOLOGY =
   "Edgecipline is a coined brand name, a portmanteau of 'Edge' and 'discipline'. It is spelled E-D-G-E-C-I-P-L-I-N-E and is not a misspelling of 'discipline'.";
+
+/**
+ * schema.org `disambiguatingDescription` for the Organization, Brand and
+ * SoftwareApplication nodes — tells search and answer engines, in plain
+ * words, that the coined name is not the dictionary word.
+ */
+export const BRAND_DISAMBIGUATION =
+  "Edgecipline is a coined brand name (Edge + discipline) for an AI discipline coach for retail traders — not a misspelling of the word 'discipline'.";
 
 export const CONTACT_EMAIL = "support@edgecipline.com";
 export const TWITTER_HANDLE = "@edgecipline";
@@ -138,7 +144,6 @@ export const HEADQUARTERS_DISPLAY = "Kozhikode, Kerala, India";
  */
 export const LOGO_PATH = "/brand/logo.webp";
 export const LOGO_SIZE = { width: 1200, height: 1377 } as const;
-export const MARK_PATH = "/brand/mark.webp";
 
 /** The generated Open Graph card served at /opengraph-image. */
 export const OG_IMAGE_PATH = "/opengraph-image";
@@ -167,10 +172,6 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const BRAND_ID = `${SITE_URL}/#brand`;
 export const SOFTWARE_ID = `${SITE_URL}/#software`;
 
-/** `@id` of a founder's Person node — the one both /founders and /about use. */
-export function personId(slug: string) {
-  return `${absoluteUrl(`/founders/${slug}`)}#person`;
-}
 
 /**
  * Serialises JSON-LD for `dangerouslySetInnerHTML`, escaping `<` so a string

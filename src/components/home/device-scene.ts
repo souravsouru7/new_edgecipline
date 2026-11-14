@@ -1,8 +1,7 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import { Bin, RoundedBoxGeometry, roundRect } from "@/components/story3d/kit";
-import { isOpenerDone } from "./home-events";
+import { Bin, RoundedBoxGeometry, roundRect } from "./three-kit";
+import { isOpenerDone } from "@/components/site/home-events";
 
 /**
  * The hero's 3D laptop, built procedurally (no model files).
@@ -23,7 +22,11 @@ type Options = {
   screens: DeviceScreen[];
   mobileScreen?: DeviceScreen | null;
   interactive: boolean;
+  /** Start with the lid already open (returning to the page this session). */
+  skipIntro?: boolean;
+  /** 0..1 across: textures loaded → reflections built → shaders compiled. */
   onProgress?: (value: number) => void;
+  /** Fired only after every heavy step is done and two frames are on screen. */
   onReady: () => void;
 };
 
@@ -60,6 +63,41 @@ async function decode(src: string): Promise<{ img: CanvasImageSource; width: num
   }
   const el = await loadImage(src);
   return { img: el, width: el.naturalWidth, height: el.naturalHeight };
+}
+
+/**
+ * A matcap: studio lighting baked into a small sphere image, so the laptop
+ * looks lit and metallic with no environment filtering and tiny shaders —
+ * the scene compiles in a fraction of the time of a PBR set-up.
+ */
+function matcapTexture(bin: Bin, base: [string, string, string], rim: string, spec: number) {
+  const S = 256;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const g = c.getContext("2d")!;
+  // Body: light upper-left → dark lower-right.
+  const body = g.createRadialGradient(S * 0.38, S * 0.32, S * 0.04, S * 0.5, S * 0.5, S * 0.52);
+  body.addColorStop(0, base[0]);
+  body.addColorStop(0.55, base[1]);
+  body.addColorStop(1, base[2]);
+  g.fillStyle = body;
+  g.fillRect(0, 0, S, S);
+  // Brand-green rim from below-right.
+  const r = g.createRadialGradient(S * 0.72, S * 0.86, S * 0.05, S * 0.72, S * 0.86, S * 0.42);
+  r.addColorStop(0, rim);
+  r.addColorStop(1, "rgba(22,199,132,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, S, S);
+  // Specular key highlight.
+  const k = g.createRadialGradient(S * 0.34, S * 0.26, 0, S * 0.34, S * 0.26, S * 0.2);
+  k.addColorStop(0, `rgba(255,255,255,${spec})`);
+  k.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = k;
+  g.fillRect(0, 0, S, S);
+  const tex = bin.add(new THREE.CanvasTexture(c));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 /** Real screenshot → 16:10 panel texture (top-aligned, soft lower fade). */
@@ -116,7 +154,7 @@ function deckTexture(bin: Bin) {
   c.height = 1050;
   const ctx = c.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = "#1a1f24";
+    ctx.fillStyle = "#2b3238";
     ctx.fillRect(0, 0, c.width, c.height);
     // Keyboard well
     ctx.fillStyle = "#11151a";
@@ -205,35 +243,12 @@ export async function createDeviceScene(opts: Options) {
   let pixelRatio = maxRatio;
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  // Reflections are generated right after the first frame (still under the
-  // opener), so they never delay it.
-  let pmrem: THREE.PMREMGenerator | null = null;
-  let env: THREE.Texture | null = null;
-  scene.environmentIntensity = 0.55;
-  const buildEnvironment = () => {
-    pmrem = new THREE.PMREMGenerator(renderer);
-    env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
-  };
 
   const camera = new THREE.PerspectiveCamera(28, 16 / 9, 0.1, 100);
 
-  /* ── Lights ─────────────────────────────────────────────────────────── */
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
-  key.position.set(-3, 5, 4);
-  scene.add(key);
-  const rimL = new THREE.PointLight(GREEN, 18, 12, 2);
-  rimL.position.set(-3.4, 1.6, -2.2);
-  const rimR = new THREE.PointLight(GREEN, 14, 12, 2);
-  rimR.position.set(3.4, 1.2, -1.8);
-  const screenSpill = new THREE.PointLight(0xe8fff4, 0, 5, 2);
-  screenSpill.position.set(0, 1.0, 1.0);
-  scene.add(rimL, rimR, screenSpill);
 
   /* ── Laptop ─────────────────────────────────────────────────────────── */
   const W = 3.3;
@@ -245,10 +260,11 @@ export async function createDeviceScene(opts: Options) {
   const device = new THREE.Group();
   scene.add(device);
 
-  const aluminium = bin.add(
-    new THREE.MeshPhysicalMaterial({ color: 0x20262c, metalness: 0.88, roughness: 0.36, clearcoat: 0.45, clearcoatRoughness: 0.3 }),
+  const aluMatcap = matcapTexture(bin, ["#8d989f", "#3a434a", "#0c1014"], "rgba(22,199,132,0.55)", 0.85);
+  const aluminium = bin.add(new THREE.MeshMatcapMaterial({ matcap: aluMatcap }));
+  const bezelMat = bin.add(
+    new THREE.MeshMatcapMaterial({ matcap: matcapTexture(bin, ["#2a3036", "#0b0e11", "#030405"], "rgba(22,199,132,0.25)", 0.6) }),
   );
-  const bezelMat = bin.add(new THREE.MeshPhysicalMaterial({ color: 0x07090b, metalness: 0.4, roughness: 0.22, clearcoat: 1 }));
 
   const base = new THREE.Mesh(bin.add(new RoundedBoxGeometry(W, BASE_H, D, 4, 0.05)), aluminium);
   base.position.y = BASE_H / 2;
@@ -256,7 +272,12 @@ export async function createDeviceScene(opts: Options) {
 
   const deck = new THREE.Mesh(
     bin.add(new THREE.PlaneGeometry(W * 0.96, D * 0.94)),
-    bin.add(new THREE.MeshStandardMaterial({ map: deckTexture(bin), metalness: 0.6, roughness: 0.5 })),
+    bin.add(
+      new THREE.MeshMatcapMaterial({
+        matcap: matcapTexture(bin, ["#ffffff", "#c9d1d6", "#7d878e"], "rgba(22,199,132,0.35)", 0.4),
+        map: deckTexture(bin),
+      }),
+    ),
   );
   deck.rotation.x = -Math.PI / 2;
   deck.position.set(0, BASE_H + 0.002, 0.02);
@@ -275,28 +296,35 @@ export async function createDeviceScene(opts: Options) {
   lid.add(bezel);
 
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  const first = await screenTexture(bin, opts.screens[0].src);
-  first.anisotropy = maxAniso;
-  opts.onProgress?.(1);
-  // Further screens join the cycle as they finish loading after first paint.
-  const textures: THREE.Texture[] = [first];
-  const loadRest = async () => {
-    for (const sc of opts.screens.slice(1)) {
+  // Every real screen is decoded up front, in parallel, while the loader is
+  // still up — so nothing has to load or upload once the page is visible.
+  let loaded = 0;
+  const report = (v: number) => opts.onProgress?.(Math.min(1, v));
+  const markPromise = loadImage("/brand/mark.webp").catch(() => null);
+  const pending = Promise.all(
+    opts.screens.map(async (sc, i) => {
       try {
-        const t = await screenTexture(bin, sc.src);
-        t.anisotropy = maxAniso;
-        textures.push(t);
+        const tex = await screenTexture(bin, sc.src);
+        tex.anisotropy = maxAniso;
+        return tex;
       } catch {
-        /* skip a screen that fails to load */
+        if (i === 0) throw new Error("hero screen failed");
+        return null; // skip a secondary screen that fails to load
+      } finally {
+        loaded++;
+        report((loaded / opts.screens.length) * 0.6);
       }
-    }
-  };
+    }),
+  );
+  const results = await pending;
+  const textures = results.filter((x): x is THREE.CanvasTexture => !!x);
+  const first = textures[0];
 
   const screenMat = bin.add(
     new THREE.ShaderMaterial({
       uniforms: {
         uA: { value: textures[0] },
-        uB: { value: first },
+        uB: { value: textures[1] ?? first },
         uMix: { value: 0 },
         uBright: { value: 0.15 },
       },
@@ -314,14 +342,14 @@ export async function createDeviceScene(opts: Options) {
   // Glass sheen over the panel.
   const sheen = new THREE.Mesh(
     bin.add(new THREE.PlaneGeometry(SW, SH)),
-    bin.add(new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.05, metalness: 0, clearcoat: 1 })),
+    bin.add(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05 })),
   );
   sheen.position.copy(screenMesh.position).add(new THREE.Vector3(0, 0, 0.002));
   lid.add(sheen);
 
   // Official mark on the lid's back (the real brand asset).
-  try {
-    const markImg = await loadImage("/brand/mark.webp");
+  const markImg = await markPromise;
+  if (markImg) {
     const markTex = bin.add(new THREE.Texture(markImg));
     markTex.colorSpace = THREE.SRGBColorSpace;
     markTex.needsUpdate = true;
@@ -333,8 +361,6 @@ export async function createDeviceScene(opts: Options) {
     mark.position.set(0, LID_H / 2, -LID_T / 2 - 0.002);
     mark.rotation.y = Math.PI;
     lid.add(mark);
-  } catch {
-    /* the mark is decorative; skip if it fails to load */
   }
 
   /* ── Optional phone (only with a real mobile screenshot) ────────────── */
@@ -433,17 +459,27 @@ export async function createDeviceScene(opts: Options) {
   const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { rootMargin: "120px" });
   io.observe(stage);
 
+  /* ── Warm-up (all under the loader) ─────────────────────────────────── */
+  for (const tex of textures) renderer.initTexture(tex);
+  report(0.75);
+  try {
+    await renderer.compileAsync(scene, camera);
+  } catch {
+    renderer.compile(scene, camera);
+  }
+  report(1);
+
   /* ── Loop ───────────────────────────────────────────────────────────── */
   const timer = new THREE.Timer();
   timer.connect(document);
   // The lid starts opening only once the loading opener has lifted away.
-  let born = -1;
-  let progress = 0;
+  let born = opts.skipIntro ? 0 : -1;
+  let progress = opts.skipIntro ? 1 : 0;
   let openSince = -1;
   let current = 0;
   let wipeStart = -1;
   let raf = 0;
-  let readyFired = false;
+  let warmFrames = 0;
   const look = new THREE.Vector3();
   // Adaptive resolution: drop pixel ratio if frames stay slow.
   let slowFrames = 0;
@@ -460,7 +496,7 @@ export async function createDeviceScene(opts: Options) {
 
     // The lid opens once the opener is gone …
     if (born < 0 && isOpenerDone()) born = performance.now();
-    const target = born < 0 ? 0 : clamp01((performance.now() - born - 150) / 2400);
+    const target = opts.skipIntro ? 1 : born < 0 ? 0 : clamp01((performance.now() - born - 150) / 2400);
     progress = lerp(progress, target, damp(7.5));
     const e = ease(progress);
     // … and the laptop turns away a little as the hero scrolls off.
@@ -490,10 +526,7 @@ export async function createDeviceScene(opts: Options) {
     // Screen powers on as the lid opens.
     const bright = 0.12 + 0.88 * clamp01((e - 0.35) / 0.5);
     screenMat.uniforms.uBright.value = bright;
-    screenSpill.intensity = bright * 3;
 
-    rimL.intensity = 16 + Math.sin(t * 1.2) * 4;
-    rimR.intensity = 12 + Math.cos(t * 1.1) * 3;
     particles.rotation.y = t * 0.02;
     particles.position.y = Math.sin(t * 0.3) * 0.1;
 
@@ -516,14 +549,9 @@ export async function createDeviceScene(opts: Options) {
     }
 
     renderer.render(scene, camera);
-    if (!readyFired) {
-      readyFired = true;
-      opts.onReady();
-      window.setTimeout(() => {
-        buildEnvironment();
-        void loadRest();
-      }, 0);
-    }
+    // Two real frames on screen before "ready", so the first frame the
+    // visitor sees is never the one paying for setup.
+    if (warmFrames < 2 && ++warmFrames === 2) opts.onReady();
 
     if (cooldown > 0) cooldown--;
     else if (pixelRatio > 1) {
@@ -553,8 +581,6 @@ export async function createDeviceScene(opts: Options) {
       window.removeEventListener("load", measure);
       timer.dispose();
       bin.dispose();
-      env?.dispose();
-      pmrem?.dispose();
       renderer.dispose();
     },
   };

@@ -4,17 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import type { Screen } from "@/data/home";
-import { heroProgress, heroReady } from "./home-events";
-import s from "./home.module.css";
+import { heroProgress, heroReady, isOpenerDone } from "@/components/site/home-events";
+import s from "@/components/site/site.module.css";
+
+/** Start downloading the 3D engine the moment this module runs on the client
+ *  — before hydration finishes — instead of waiting for the effect. */
+const scenePromise = typeof window === "undefined" ? null : import("./device-scene");
 
 /**
  * The hero's 3D laptop showing the real Edgecipline app.
  *
  * The real dashboard screenshot is always in the page — it is the
  * accessible content, the no-JavaScript view and the reduced-motion view.
- * On capable devices the three.js scene (device-scene.ts) is loaded lazily
- * once the stage is near the viewport, and fades in over the screenshot after
- * its first frame. If anything fails, the screenshot simply stays.
+ * On capable devices the three.js scene (device-scene.ts) loads straight away
+ * and does all of its heavy work under the loader: every screen decoded and
+ * uploaded, reflections built, shaders compiled, two frames rendered. Only
+ * then does it report ready, so the hero is revealed with the laptop already
+ * live. If anything fails, the screenshot stays and the loader is released.
+ *
+ * Progress reported to the loader (0..1): engine loaded 0.15, scene build
+ * 0.15 → 0.95, first frames 1.
  */
 export function HeroDevice({
   screen,
@@ -34,36 +43,52 @@ export function HeroDevice({
     const el = stage.current;
     const cv = canvas.current;
     if (!el || !cv) return;
+
+    // Static screen only: release the loader once that image is decoded.
+    const showStatic = () => {
+      const img = el.querySelector("img");
+      if (!img) return heroReady();
+      const done = () => heroReady();
+      if (img.complete) img.decode().then(done, done);
+      else {
+        img.addEventListener("load", () => img.decode().then(done, done), { once: true });
+        img.addEventListener("error", done, { once: true });
+      }
+    };
+
     if (!screen) {
       heroReady();
       return;
     }
-    // No 3D on this device → tell the opener straight away.
     const noScene =
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       (navigator.hardwareConcurrency ?? 4) <= 2 ||
       !document.createElement("canvas").getContext("webgl2");
     if (noScene) {
-      heroReady();
+      showStatic();
       return;
     }
 
     let destroyed = false;
     let instance: { destroy(): void } | null = null;
+    // Returning to the page in this session: the loader is not shown again,
+    // so the lid starts open rather than replaying.
+    const skipIntro = isOpenerDone();
 
-    const start = async () => {
+    (async () => {
       try {
-        heroProgress(0.2);
-        const { createDeviceScene } = await import("./device-scene");
+        heroProgress(0.05);
+        const { createDeviceScene } = await (scenePromise ?? import("./device-scene"));
         if (destroyed) return;
-        heroProgress(0.55);
+        heroProgress(0.15);
         const made = await createDeviceScene({
           canvas: cv,
           stage: el,
           screens: [screen, ...cycle],
           mobileScreen,
+          skipIntro,
           interactive: window.matchMedia("(pointer: fine)").matches,
-          onProgress: (v) => heroProgress(0.55 + v * 0.4),
+          onProgress: (v) => heroProgress(0.15 + v * 0.8),
           onReady: () => {
             if (destroyed) return;
             setReady(true);
@@ -73,12 +98,9 @@ export function HeroDevice({
         if (destroyed) made.destroy();
         else instance = made;
       } catch {
-        heroReady(); // keep the static screenshot, release the opener
+        if (!destroyed) showStatic(); // keep the real screenshot, release the loader
       }
-    };
-
-    // The hero is on screen at load, so start straight away.
-    void start();
+    })();
 
     return () => {
       destroyed = true;
@@ -96,14 +118,15 @@ export function HeroDevice({
               alt={screen.alt}
               width={screen.width}
               height={screen.height}
-              sizes="(max-width: 1320px) 100vw, 1320px"
+              sizes="(max-width: 1080px) 100vw, 60vw"
+              priority
             />
           </div>
         )}
         <canvas ref={canvas} className={s.deviceCanvas} aria-hidden="true" />
       </div>
       <figcaption className={s.screenCaption}>
-        Real Edgecipline screens — values come from a sample account and are shown for illustration only.
+        Real Edgecipline app screens — figures belong to a test account, not to any customer.
       </figcaption>
     </figure>
   );

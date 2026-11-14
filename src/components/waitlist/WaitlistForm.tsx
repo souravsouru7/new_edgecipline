@@ -6,14 +6,14 @@ import { ArrowRight, Check, LoaderCircle, Mail, TriangleAlert } from "lucide-rea
 import styles from "./Waitlist.module.css";
 
 // The module classes are hashed, so the plain name rides along too: the dialog
-// re-skin in reference-landing.css / reference-theme.css targets `.wlField` etc.
+// layer in components/site/site-global.css targets `.edg-dialog .wlForm`.
 const css = (name: string) => (styles[name] ? `${styles[name]} ${name}` : name);
 
 /**
  * The waitlist form.
  *
- * Posts to /api/waitlist, which writes to the same Firestore `waitlist`
- * collection the previous site used. The fields are exactly the ones the
+ * Posts to /api/waitlist, which writes to the Firestore `waitlist`
+ * collection. The fields are exactly the ones the
  * privacy policy says are collected — email, phone and trading experience,
  * plus a name — so the page and the policy agree.
  *

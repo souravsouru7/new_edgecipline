@@ -70,14 +70,14 @@ export function WaitlistDialog() {
       <button
         type="button"
         className="edg-dialog-close"
-        aria-label="Close waitlist form"
+        aria-label="Close launch updates form"
         onClick={() => dialog.current?.close()}
       >
         <X size={19} />
       </button>
-      <h2 id="global-waitlist-title">Join the Edgecipline waitlist</h2>
-      <p>Get notified when Edgecipline officially launches, plus product and plan updates.</p>
-      <WaitlistForm />
+      <h2 id="global-waitlist-title">Get <em>launch updates.</em></h2>
+      <p>Public launch is coming soon. Leave your email and we’ll tell you when Edgecipline launches, plus product and plan updates. Only your email is required.</p>
+      <WaitlistForm submitLabel="Get launch updates" />
     </dialog>
   );
 }

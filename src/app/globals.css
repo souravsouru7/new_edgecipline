@@ -1,109 +1,31 @@
 @import "tailwindcss";
+
 /* ==========================================================================
-   Design tokens
-   --------------------------------------------------------------------------
-   The one place the palette, the type scale and the layout widths are
-   declared. Everything else in the stylesheets refers back to these; the
-   literals that remain are tonal variations inside these families, kept
-   because they carry shading work a flat token cannot.
-
-   Palette: a midnight navy canvas, cyber green for action and progress,
-   electric blue for the AI and data layers. Green and blue are accents on a
-   dark composition, never the composition itself.
+   Base reset only. Design tokens live in components/site/site-global.css
+   (:root) and components/site/site.module.css (.root); every page's styling
+   is in CSS Modules.
    ========================================================================== */
-:root {
-  /* Surfaces, darkest to lightest. */
-  --bg: #050914;
-  --bg-2: #0a101a;
-  --surface: #101b2a;
-  --border: #233144;
-  --border-soft: rgba(35, 49, 68, .66);
-  /* The boundary of a control. 3.8:1 on --bg and 3.3:1 on --surface, so an
-     outlined button or input is findable; --border above is decorative only
-     and must not be used for one. */
-  --border-strong: #566e85;
 
-  /* Brand. --green is action, --green-deep its quieter form, --blue the AI
-     and data layer. */
-  --green: #39ff88;
-  --green-deep: #00c878;
-  --blue: #38bdf8;
-  --brand-gradient: linear-gradient(135deg, var(--green), var(--blue));
+*, *::before, *::after { box-sizing: border-box; }
 
-  /* Text, in descending prominence. */
-  --text: #f5f7fa;
-  --text-2: #a5b4c3;
-  --text-3: #758397;
-  --on-green: #04210f;
-
-  /* Kept as the names the rest of the stylesheets already use. */
-  --ink: var(--bg);
-  --mint: var(--green);
-  --cyan: var(--blue);
-  --silver: var(--text-2);
-
-  /* Type. Display is the geometric voice, text the reading voice, mono the
-     technical one — labels, step numbers, chart metadata, never prose. */
-  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
-  --font-text: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
-
-  /* One fluid scale, so nothing is sized for the desktop alone. */
-  --step--1: clamp(.8rem, .77rem + .14vw, .875rem);
-  --step-0: clamp(.95rem, .91rem + .2vw, 1.05rem);
-  --step-1: clamp(1.1rem, 1.03rem + .35vw, 1.3rem);
-  --step-2: clamp(1.35rem, 1.2rem + .72vw, 1.75rem);
-  --step-3: clamp(1.7rem, 1.4rem + 1.5vw, 2.6rem);
-  --step-4: clamp(2.1rem, 1.5rem + 3vw, 3.6rem);
-  --step-5: clamp(2.6rem, 1.5rem + 5.2vw, 5.4rem);
-
-  /* Layout. --measure is the readable line length paragraphs are capped to,
-     so copy never stretches across a wide desktop. */
-  --measure: 62ch;
-  --radius: 18px;
-  --radius-sm: 12px;
-  --radius-lg: 28px;
-  --gutter: clamp(20px, 5vw, 64px);
-  --shell: 1240px;
-  --navbar-h: 68px;
-} * { box-sizing:border-box; } html { background:var(--ink); scroll-behavior:smooth; } body {
+body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-text);
-  font-size: var(--step-0);
-  line-height: 1.65;
+  font-family: var(--ui);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  line-height: 1.06;
-  letter-spacing: -.028em;
-  text-wrap: balance;
+
+p { text-wrap: pretty; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-p { text-wrap: pretty; }a { color:inherit; text-decoration:none; }a,button { -webkit-tap-highlight-color:transparent; }:focus-visible { outline:2px solid var(--mint); outline-offset:3px; }.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
-@media (prefers-reduced-motion:reduce) {*,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }}
-
-/* Section 02 — The Emotional Loop */
-/* Section 03 — Chart Story */
-/* Shared pacing and scene-to-scene continuity */
-.site-shell { overflow: clip; }
-.site-shell > main, .site-shell > section { scroll-margin-top: calc(var(--navbar-h) + 18px); }
-/* The landscape and its framing live on the page-wide layer: app/backdrop.css. */
-
-html { scroll-behavior: smooth; }
-
-/* ==========================================================================
-   Navigation leftovers
-   --------------------------------------------------------------------------
-   The index number and label inside the mobile sheet. The rest of the old
-   sidebar — its column, rail, foot, quote and social icons — is gone; the
-   site has one floating navbar now, styled in app/shell.css.
-   ========================================================================== */
-
-.nav-index { flex:none; color:#435e6b; font-family:var(--font-geist-mono),ui-monospace,monospace; font-size:10px; font-weight:700; letter-spacing:.03em; transition:color .22s ease; }
-
-.nav-label { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

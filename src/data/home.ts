@@ -16,7 +16,7 @@
  * automatically; until then the page shows a clearly labelled empty frame.
  */
 
-import { PRODUCT_DEFINITION } from "./brand";
+import { BRAND_ETYMOLOGY, PRODUCT_DEFINITION } from "./brand";
 
 export type Screen ={ src: string; alt: string; width: number; height: number };
 
@@ -375,8 +375,6 @@ export type TourStop = {
   route: string;
   summary: string;
   callouts: readonly string[];
-  /** Placeholder rows, rendered with an "Illustrative demo data" label. */
-  sample: readonly (readonly [string, string])[];
   screen: Screen | null;
   note?: string;
 };
@@ -393,7 +391,6 @@ export const tourStops: readonly TourStop[] = [
       "Open any trade for every field, the screenshot, psychology and checklist.",
       "Edit, soft-delete and restore — analytics update right away.",
     ],
-    sample: [["Instrument", "EURUSD"], ["Session", "London"], ["Entry basis", "Plan"], ["Setup score", "80%"]],
     screen: { src: "/home/screens/trade-log.webp", alt: "Edgecipline Trade Log: totals for trades, win rate and P&L, direction and period filters, a search box, and a table of trades with date, pair, type, entry basis and P&L.", width: 1900, height: 790 },
   },
   {
@@ -407,7 +404,6 @@ export const tourStops: readonly TourStop[] = [
       "Session and time analysis, risk:reward, calendar P&L and drawdown.",
       "Indian mode adds brokerage and tax breakdowns.",
     ],
-    sample: [["Best session", "London"], ["Most traded", "NIFTY CE"], ["Avg R:R", "1 : 1.6"], ["Drawdown", "—"]],
     screen: { src: "/home/screens/analytics.webp", alt: "Edgecipline Analytics: KPI cards for total trades, win rate, net P&L, average win and loss, profit factor, drawdown, expectancy and streaks, followed by trade direction, strategy and pair breakdowns.", width: 1900, height: 726 },
   },
   {
@@ -421,7 +417,6 @@ export const tourStops: readonly TourStop[] = [
       "Revenge and tilt flags.",
       "Self-awareness score: self-rated vs system-rated quality.",
     ],
-    sample: [["FOMO", "4 trades"], ["Revenge", "2 trades"], ["Broken rules", "3 trades"], ["Mood avg", "3.4 / 5"]],
     screen: { src: "/home/screens/psychology-cost.webp", alt: "Edgecipline Psychology Cost Calculator: a psychology cost score, the emotional states with the largest recorded cost and their trade counts, and cards for biggest behavioural cost, why it is expensive, recommended fix and potential recovery.", width: 1900, height: 696 },
   },
   {
@@ -435,7 +430,6 @@ export const tourStops: readonly TourStop[] = [
       "Never invents numbers and never gives signals.",
       "Free plan: 5 questions per week. A failed answer is not counted.",
     ],
-    sample: [["You asked", "Why do my Friday trades go worse?"], ["Grounded in", "Your last 20 trades"], ["Ends with", "One concrete action"]],
     screen: { src: "/home/screens/ai-coach.webp", alt: "Edgecipline AI Coach: a list of saved coach conversations, a 5 of 5 weekly question counter, quick prompts such as Biggest leak and Biggest strength, and a message box.", width: 1900, height: 764 },
   },
   {
@@ -449,7 +443,6 @@ export const tourStops: readonly TourStop[] = [
       "Generated in the background; can be regenerated once every 24 hours.",
       "Share a Trading DNA card.",
     ],
-    sample: [["Window", "90 days"], ["Best setup", "Pullback"], ["Risk style", "Conservative"]],
     screen: { src: "/home/screens/trading-dna.webp", alt: "Edgecipline Trading DNA Engine: a behavioural summary, best session, instrument and emotion, and cards for trading identity, what it means, why it matters, action plan and expected outcome.", width: 1900, height: 792 },
   },
 ];
@@ -496,6 +489,11 @@ export const homeFaq = [
     id: "what",
     q: "What is Edgecipline?",
     a: PRODUCT_DEFINITION,
+  },
+  {
+    id: "spelling",
+    q: "How is Edgecipline spelled?",
+    a: BRAND_ETYMOLOGY,
   },
   {
     id: "markets",

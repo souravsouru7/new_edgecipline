@@ -1,130 +1,70 @@
-import { LAUNCH_STATUS } from "./brand";
-
 /**
- * /about content, taken from the previous site's copy deck:
- * `edgeclipine/site-content.md` → "# About Page".
- *
- * Every statement, paragraph, timeline entry and belief below is that page's
- * wording. The layout and the iconography are new; the words are not.
- *
- * The founder links are live: /founders and /founders/<slug> exist now, so the
- * sentence naming both founders links each name to its profile and the page
- * ends with the old "Meet …" call to action, exactly as the original did.
+ * /about content — every line from PRD v3.0 (docs/prd-v3.md): §1 Identity,
+ * §2 Problem, §3 Target users, §6.3 Product principles, §1.4 Voice rules.
+ * Company facts come from src/data/brand.ts.
  */
 
-export type Belief = {
-  /** Which lucide icon the page draws. Replaces the old copy's emoji. */
-  icon: "edge" | "data" | "mirror" | "execution" | "compound" | "traders";
-  title: string;
-  body: string;
-};
-
-export type Milestone = {
-  year: string;
-  label: string;
-  text: string;
-};
+import { LAUNCH_STATUS } from "./brand";
 
 export const INTRO =
-  "Edgecipline exists to help traders break a familiar cycle: a strategy that works on paper, inconsistent execution, and losses that are hard to explain.";
+  "Retail traders know they should journal, but most do not do it consistently. Edgecipline removes the journaling friction and turns the journal into coaching.";
 
-export const pillars = [
-  {
-    eyebrow: "Mission",
-    /** Split so the page can set the accent word without splitting the string. */
-    statement: ["Help every trader understand ", "themselves", " as clearly as the market."],
-    body: "Most trading tools track what happened. We track why — and then help you build the habit to fix it. By surfacing behavioral patterns such as revenge trading, FOMO entries and time-of-day blind spots, and turning them into missions, streaks and coaching, we help traders work on the behavior behind their results.",
-  },
-  {
-    eyebrow: "Vision",
-    statement: ["A world where discipline is the ", "default", ", not the exception."],
-    body: "When every trader has access to honest behavioral feedback, the entire ecosystem becomes healthier. Better traders make better decisions. Better decisions create more consistent outcomes — for everyone.",
-  },
+/** PRD §2, plain. */
+export const PROBLEM = [
+  "Manual journaling is slow, repetitive and emotionally uncomfortable after losses.",
+  "When traders do journal, the records are incomplete and do not connect execution, psychology, setup rules and P&L.",
 ] as const;
 
-/** The founder story, as three quoted paragraphs. */
-export const story = [
-  "I had a strategy that worked. Backtested. Profitable on paper. But every month, I’d end up negative. Not because the strategy failed — but because I didn’t follow it. I’d revenge trade after a loss. I’d overtrade on expiry Thursdays. I’d exit winners at 50% of target and hold losers 3x past my stop.",
-  "I started keeping a journal. Not a P&L tracker — a behavioral journal. Three months later, the data showed me something embarrassing: I had a 67% win rate on my morning trades and a 31% win rate on afternoon trades. I had been averaging my way to zero.",
-  "I stopped trading after 1pm. My account started growing. Edgecipline started as that journal — and grew into a discipline coach, with missions, streaks, and a morning mentor, because knowing the pattern wasn’t enough. I needed something that made me act on it every single day, for Forex and Indian markets alike.",
-] as const;
+/** PRD §1.2–1.3. */
+export const MISSION =
+  "Help retail traders become consistent by making journaling effortless and turning the journal into honest, specific coaching about behaviour — not predictions about the market.";
+export const VISION = "A discipline operating system for retail traders.";
 
-export const STORY_ATTRIBUTION = {
-  name: "Sourav R",
-  role: "Co-Founder, Product & Technology, Edgecipline",
+/** PRD §3: who it is for — and who it is not for. */
+export const audience = {
+  primary: [
+    ["Retail Forex traders", "On MT4, MT5, cTrader or any broker that shows trade history screenshots."],
+    ["Indian retail traders", "Especially NSE/BSE options and F&O traders on Zerodha, Upstox, Angel One, Dhan, Groww, Fyers, 5paisa, ICICI Direct, Kotak Securities or Paytm Money."],
+  ],
+  secondary: [
+    ["Early-stage traders", "Not yet profitable, but willing to review their behaviour."],
+    ["Communities and mentors", "Small trading communities, mentors and educators who want students to journal."],
+  ],
+  notFor: [
+    "Institutional desks",
+    "High-frequency or fully automated traders",
+    "Anyone who will only accept direct broker sync",
+    "Anyone looking for signals, copy trading or financial advice",
+  ],
 } as const;
 
-export const FOUNDING_SENTENCE =
-  "Edgecipline was founded by Sourav R, who leads product, technology and strategy, and Munavvir TP, who leads operations, administration and people. The story above is Sourav’s; the company runs on both of them.";
-
-export const milestones: readonly Milestone[] = [
-  {
-    year: "2022",
-    label: "The Problem",
-    text: "Losing money despite having a strategy. Revenge trades. Breaking rules. Realizing the issue wasn’t the market — it was the trader.",
-  },
-  {
-    year: "2023",
-    label: "The Research",
-    text: "Deep-diving into trading psychology, behavioral finance, and habit research. The pattern was clear: behavior, not strategy, was the bottleneck.",
-  },
-  {
-    year: "2024",
-    label: "The Build",
-    text: "Started building Edgecipline — an AI trading journal focused on behavioral analysis, not just P&L tracking.",
-  },
-  {
-    year: "2025",
-    label: "Private Alpha",
-    text: "Launched private alpha and opened the waitlist. Refining the product based on real feedback.",
-  },
-  {
-    year: "2025 · Late",
-    label: "Beyond the Journal",
-    text: "Realized journaling alone wasn’t enough to change behavior. Added Trading DNA, a psychology cost calculator, and a gamified layer — missions, streaks, and a daily morning mentor — to turn insight into habit.",
-  },
-  {
-    year: "2026",
-    label: "Web App Ready",
-    text: "Built the web app and the Android app with AI screenshot extraction, Trading DNA, missions and streaks, and AI coaching, and began Android testing with a limited group of users. The iOS app is in development, and the official public launch follows once it is ready.",
-  },
+/** PRD §6.3 product principles, in plain words. */
+export const principles = [
+  ["Reduce journaling friction first", "If recording a trade is hard, nothing else works. Screenshots come before everything."],
+  ["Show insights only when the data can support them", "Otherwise, a locked state says exactly what is still needed."],
+  ["Keep Forex and Indian data fully separate", "Each market has its own journal, analytics and quota."],
+  ["Coach discipline; never predict the market", "No signals, predictions, price targets or financial advice."],
+  ["Every insight ends in an action", "One concrete thing to do next — not a wall of charts."],
+  ["Failures are honest and recoverable", "Say what failed, never charge for our failure, always offer a retry."],
 ] as const;
 
-export const beliefs: readonly Belief[] = [
-  {
-    icon: "edge",
-    title: "Discipline Creates Edge",
-    body: "Your edge isn’t your strategy — it’s your ability to execute it consistently. Discipline is the edge.",
-  },
-  {
-    icon: "data",
-    title: "Data Over Feelings",
-    body: "Feelings tell you what you want to believe. Data tells you what’s actually happening. We build for data.",
-  },
-  {
-    icon: "mirror",
-    title: "Markets Are a Mirror",
-    body: "Every trade reflects a decision. Every loss reflects a behavior. The market shows you exactly who you are.",
-  },
-  {
-    icon: "execution",
-    title: "Small Edge, Executed Well",
-    body: "A 55% win rate + consistent R:R + disciplined execution beats a 70% win rate traded emotionally every time.",
-  },
-  {
-    icon: "compound",
-    title: "Self-Knowledge Compounds",
-    body: "The more you know about your behavioral patterns, the better your next 100 trades will be. This knowledge compounds.",
-  },
-  {
-    icon: "traders",
-    title: "Built for Traders",
-    body: "Edgecipline is built around the decisions traders make every day: entries, exits, rules, and the emotions behind them.",
-  },
+/** PRD §1.4 voice rules, as commitments — plus the site's own content policy. */
+export const voice = [
+  "We speak from your data — “this is what your data shows”, never “the market will”.",
+  "We never invent numbers. If there is not enough data, we say so.",
+  "No shaming. Broken streaks and losses are information, not failure.",
+  "Plain, short English — with the terms Indian traders actually use: F&O, CE/PE, lot, expiry, NIFTY, BANKNIFTY.",
+  "On this website: only real app screens and documented product facts. No customer counts, ratings, reviews, testimonials or sample statistics.",
+] as const;
+
+/** The company's two founders and what each leads. */
+export const founders = [
+  { name: "Sourav R", role: "Co-Founder — Product, Technology and Strategy" },
+  { name: "Munavvir TP", role: "Co-Founder — Operations, Administration and People" },
 ] as const;
 
 export const launchStatus = {
-  eyebrow: "Public Launch Coming Soon",
+  eyebrow: "Public launch coming soon",
   state: "Android in testing — iOS in development",
-  body: `${LAUNCH_STATUS} Join the free waitlist to hear when the official launch happens.`,
+  body: `${LAUNCH_STATUS} Leave your email under “Get launch updates” to hear when the official launch happens.`,
 } as const;

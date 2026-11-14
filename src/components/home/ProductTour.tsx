@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { tourStops } from "@/data/home";
-import { DemoTag, ScreenSlot } from "./ui";
+import { ScreenSlot } from "@/components/site/ui";
 import t from "./tools.module.css";
 
 /**
@@ -12,7 +12,7 @@ import t from "./tools.module.css";
  * roving focus (arrow keys, Home, End) plus previous/next controls.
  *
  * Each stop frames a real app screenshot. Until those are supplied the frame
- * is a labelled empty slot, and every sample value is tagged as illustrative.
+ * is a labelled empty slot. No sample values are ever shown.
  */
 export function ProductTour() {
   const [index, setIndex] = useState(0);
@@ -93,17 +93,6 @@ export function ProductTour() {
               <li key={c}><span aria-hidden="true">{i + 1}</span>{c}</li>
             ))}
           </ol>
-          {/* Sample values only stand in while the real screen is missing. */}
-          {!stop.screen && (
-            <div className={t.sample}>
-              <DemoTag />
-              <dl>
-                {stop.sample.map(([k, v]) => (
-                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-                ))}
-              </dl>
-            </div>
-          )}
           {stop.note && <p className={t.note}>{stop.note}</p>}
           <div className={t.actions}>
             <button type="button" className={t.ghost} onClick={() => select(index - 1)}>

@@ -7,7 +7,7 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
  * Firestore admin client.
  *
  * Credentials come from FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL /
- * FIREBASE_PRIVATE_KEY — the same service account the previous site used. The
+ * FIREBASE_PRIVATE_KEY (the Firebase service account). The
  * private key is stored with literal `\n` sequences in the env file, as env
  * files cannot hold real newlines, so it is unescaped here.
  *

@@ -1,4 +1,0 @@
-Use the official Edgecipline logo/mark supplied by the user or extracted from the existing production app/site.
-Do not redraw, approximate, reinterpret, or AI-generate the logo.
-The PRD brand colours are #16C784 on #070B0F. App UI is light (#F0EEE9 / #F4F2EE).
-Marketing site may use dark editorial sections while actual app screenshots retain their real appearance.

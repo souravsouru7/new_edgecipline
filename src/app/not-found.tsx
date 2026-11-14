@@ -6,9 +6,8 @@ import { StatusPage, statusStyles } from "@/components/status/StatusPage";
 /**
  * The 404.
  *
- * It serves two different arrivals. `proxy.ts` rewrites an unknown
- * `/blog/<slug>` or `/founders/<slug>` here with a real 404 status, and the
- * root `not-found` also catches any URL the app does not route at all.
+ * It catches any URL the app does not route. (Removed sections — /blog,
+ * /founders, /story — are permanently redirected in next.config.ts instead.)
  *
  * The `robots` field is not optional here, which is worth spelling out
  * because it looks redundant. Next does inject
@@ -28,7 +27,7 @@ import { StatusPage, statusStyles } from "@/components/status/StatusPage";
 export const metadata: Metadata = {
   title: "Page not found",
   description:
-    "That page does not exist on Edgecipline. Browse the features, pricing, FAQ or blog instead.",
+    "That page does not exist on Edgecipline. Browse the features, pricing or FAQ instead.",
   robots: { index: false, follow: true },
 };
 

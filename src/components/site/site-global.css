@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Site-wide global layer for the marketing site.
+
+   CSS Modules cannot target <html>, <body> or the top-level <dialog>, so the
+   canvas, the shared tokens (also needed by the waitlist dialog, which renders
+   outside the page root) and Lenis' required rules live here.
+   ========================================================================== */
+
+:root {
+  --ink: #070b0f;
+  --ink-2: #0d141b;
+  --ink-3: #131c25;
+  --line: rgba(164, 173, 181, .18);
+  --line-2: rgba(164, 173, 181, .3);
+  --green: #16c784;
+  --green-2: #6be7c0;
+  --green-dim: rgba(22, 199, 132, .14);
+  --text: #f5f7f8;
+  --muted: #a4adb5;
+  --red: #e2615f;
+  --gold: #d4a52c;
+  --paper: #f0eee9;
+  --paper-ink: #0f1923;
+  --paper-muted: #4d5862;
+  --paper-line: rgba(15, 25, 35, .14);
+  --app-green: #0d9e6e;
+  --ui: var(--home-font-ui), "Plus Jakarta Sans", system-ui, sans-serif;
+  --data: var(--home-font-data), "JetBrains Mono", ui-monospace, monospace;
+  --display: var(--home-font-display), var(--ui);
+  --serif: var(--home-font-serif), Georgia, serif;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+
+html,
+body {
+  background: #070b0f;
+  color: #f5f7f8;
+  color-scheme: dark;
+}
+
+/* Lenis handles smoothness and anchor offsets; native smooth scrolling on top
+   of it makes wheel scrolling stutter. */
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: 84px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lenis) { scroll-behavior: smooth; }
+}
+
+/* Lenis' required stylesheet (lenis/dist/lenis.css). */
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+::selection { background: rgba(22, 199, 132, .35); color: #fff; }
+
+/* ── Waitlist dialog (components/waitlist/WaitlistDialog.tsx) ─────────── */
+.edg-dialog {
+  position: fixed; inset: 0;
+  width: min(calc(100% - 32px), 560px);
+  max-height: min(calc(100dvh - 32px), 800px);
+  margin: auto; padding: clamp(22px, 4vw, 34px);
+  border: 1px solid var(--line-2); border-radius: 22px;
+  background: var(--ink-2); color: var(--text);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .6), 0 0 0 1px rgba(22, 199, 132, .08);
+  font-family: var(--ui);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.edg-dialog::backdrop { background: rgba(3, 6, 8, .72); backdrop-filter: blur(6px); }
+.edg-dialog[open] { animation: edgDialogIn .35s var(--ease); }
+@keyframes edgDialogIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.edg-dialog h2 {
+  margin: 0 40px 10px 0; font-family: var(--display); font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800; letter-spacing: -.03em; line-height: 1.02;
+}
+.edg-dialog h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--green); }
+.edg-dialog > p { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.edg-dialog-close {
+  position: absolute; top: 18px; right: 18px; display: grid; place-items: center;
+  width: 36px; height: 36px; border: 1px solid var(--line-2); border-radius: 50%;
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.edg-dialog-close:hover { border-color: var(--green); color: var(--green); }
+.edg-dialog :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.edg-dialog .wlForm { padding: 0; border: 0; background: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .edg-dialog[open] { animation: none; }
+}
+
+/* ── Page transitions (React <ViewTransition> in SiteShell) ──────────── */
+/* Only the page content animates; the persistent header and footer stay
+   still, so the root snapshot does not crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+
+::view-transition-old(.page-out) {
+  animation: edgPageOut .16s ease-in both;
+}
+::view-transition-new(.page-in) {
+  animation: edgPageIn .32s cubic-bezier(.2, .7, .1, 1) both;
+}
+@keyframes edgPageOut { to { opacity: 0; } }
+@keyframes edgPageIn { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

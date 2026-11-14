@@ -75,6 +75,16 @@ const nextConfig: NextConfig = {
         destination: "https://www.edgecipline.com/:path*",
         permanent: true,
       },
+      // The 3D "story" page was retired in the site redesign; its job —
+      // explaining the product end to end — now belongs to /how-it-works.
+      { source: "/story", destination: "/how-it-works", permanent: true },
+      // Blog and founder pages were removed with the old site content; send
+      // their indexed URLs somewhere useful instead of a 404.
+      { source: "/blog", destination: "/", permanent: true },
+      { source: "/blog/:slug*", destination: "/", permanent: true },
+      { source: "/feed.xml", destination: "/", permanent: true },
+      { source: "/founders", destination: "/about", permanent: true },
+      { source: "/founders/:slug*", destination: "/about", permanent: true },
     ];
   },
 
@@ -109,7 +119,7 @@ const nextConfig: NextConfig = {
   },
 
   // Hide the Next.js dev build-activity badge (the "N" circle at the bottom-left
-  // in development) so it does not sit over the paper landing surface.
+  // in development) so it does not sit over the page.
   devIndicators: false,
 };
 

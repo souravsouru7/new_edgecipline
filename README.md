@@ -68,56 +68,49 @@ Things outside the code that brand recognition depends on:
 ## Layout
 
 ```
+docs/               the source of truth: PRD v3 (md + pdf), the Pre-Launch
+                    Website Blueprint, the design brief and design tokens
 src/
-  app/              routes, and the four global stylesheets
-    globals.css       base + Tailwind
-    motion.css        the motion layer (see docs/MOTION.md)
-    backdrop.css      the continuous page background
-    stage.css         the pinned scroll stage
+  app/              routes (one folder per page) + globals.css (base + Tailwind)
+    layout.tsx        the persistent chrome: header, <main>, footer, dialog
     api/              waitlist + contact endpoints
   components/
-    landing/ sections/ hero/ chart/ story/   home page
-    about/ blog/ contact/ faq/ features/ founders/ pricing/ legal/
-    motion/           reveal, count-up, spotlight, scroll driver
-    nav/ waitlist/    shared
-  data/             all site copy and content — one module per domain
-  lib/              Firebase Admin + submission handling
-public/             images actually referenced by the site
-scripts/            one-off generators for committed output (see below)
-docs/MOTION.md      how the motion system is assembled
+    site/             the shared marketing kit: SiteShell (page frame + view
+                      transition), header, footer, motion, page blocks,
+                      MarketPage, tokens (site/pages modules, site-global.css)
+    home/             homepage-only: loader, 3D hero laptop, product tour,
+                      assessment, mistake calculator, diagrams
+    contact/ faq/ legal/ status/ waitlist/   page-specific pieces
+  data/             all site copy — one module per domain, from the PRD
+  lib/              metadata helpers, llms.txt, Firebase Admin, submissions
+public/             only files the site references (brand, home art, screens)
 ```
+
+### Pages (Pre-Launch Website Blueprint, §2)
+
+Home, Features, How It Works, Forex, Indian Markets, Pricing, About, FAQ and
+Contact & Support, plus Privacy, Terms and Account deletion. Removed old URLs
+(`/story`, `/blog`, `/founders`, `/feed.xml`) permanently redirect in
+`next.config.ts`.
 
 ### Content lives in `src/data`
 
 Copy is **not** inlined in components. Each module in `src/data` is the single
-source of truth for its domain, and `src/data/brand.ts` holds the brand entity —
-name, URLs, logo, social profiles — that every page's metadata and JSON-LD graph
+source of truth for its domain, taken from `docs/prd-v3.md` and the Website
+Blueprint. `src/data/brand.ts` holds the brand entity — name, URLs, logo,
+social profiles, launch status — that every page's metadata and JSON-LD graph
 references by `@id`. Change a fact there and it changes everywhere.
-
-Two deliberate gaps, both documented at their definitions: monthly pricing is
-`null` on every plan, and two FAQ answers are `null`. Nothing renders until the
-real value is filled in, rather than inventing a price or a release date.
-
-### `scripts/`
-
-Not wired into `package.json` — one-off generators whose output is committed:
-
-- `extract-chart-geometry.mjs` → `src/components/chart/chart-geometry.ts`
-- `verify-feature-copy.mts` — audits `src/data/features.ts` against the source
-  document, so the /features page stays verbatim:
-  ```bash
-  node --experimental-strip-types scripts/verify-feature-copy.mts
-  ```
-
-`extract-chart-geometry.mjs` reads an asset package that is not in this repo, so
-it documents provenance rather than being re-runnable. Kept for that reason.
 
 ## Conventions
 
-- **No animation library.** The motion system is CSS plus one shared
-  `requestAnimationFrame` driver (`src/components/motion/scroll-driver.ts`).
-  Everything honours `prefers-reduced-motion`.
-- **No invented facts.** No ratings, no testimonials, no metrics that are not
-  measured. Illustrative product previews are labelled as such on the page.
-- **`public/` holds only referenced files.** Design sources and 4K originals
-  are not kept here — it is a deploy directory, not an asset archive.
+- **Genuine data only.** Every product statement is a PRD fact; screens are
+  real app screenshots. No sample values, ratings, testimonials or invented
+  statistics (also stated in `/llms.txt` and on /about).
+- **Loader.** `HomeOpener` covers the homepage until the 3D laptop is
+  compiled and rendering (or the real screenshot is decoded), with real
+  progress; then it lifts and the lid opens. Shown once per page load.
+- **Motion.** One layer, `src/components/site/SiteMotion.tsx` (GSAP + Lenis,
+  lazy-loaded). Elements opt in with `data-anim="…"`; content is fully visible
+  without JavaScript, and `prefers-reduced-motion` turns it all off. Page
+  changes use React `<ViewTransition>`.
+- **`public/` holds only referenced files.**

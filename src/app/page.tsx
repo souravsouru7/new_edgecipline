@@ -123,6 +123,10 @@ const homeGraph = {
 export default function Home() {
   // The hero laptop's first screen texture — fetch it with the HTML.
   preload("/home/screens/dashboard.webp", { as: "image", fetchPriority: "high" });
+  // The screens the laptop cycles through are decoded under the loader too.
+  for (const src of ["/home/screens/intelligence-hub.webp", "/home/screens/analytics.webp", "/home/screens/trading-dna.webp"]) {
+    preload(src, { as: "image" });
+  }
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeGraph) }} />

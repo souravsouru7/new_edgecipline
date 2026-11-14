@@ -1,4 +1,4 @@
-import s from "./home.module.css";
+import s from "@/components/site/site.module.css";
 
 /**
  * The evidence strip: the actual fields an Edgecipline trade record holds

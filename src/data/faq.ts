@@ -1,22 +1,23 @@
 /**
- * /faq content, taken from the previous site's copy deck:
- * `edgeclipine/site-content.md` → "# FAQ Page".
+ * /faq content, regrouped to the Blueprint §7 FAQ topics: what Edgecipline
+ * is; supported markets; screenshot extraction; manual entry; AI Coach;
+ * Trading DNA; signals vs coaching; privacy; the free plan; launch timing.
  *
- * The 25 questions retain their original categories and order. Answers about
- * access availability, security, broker support, and pricing have been
- * clarified so they do not imply unverified live product capabilities.
+ * Facts follow PRD v3.0. The trial is retired; plans are Free and Pro. No
+ * claim of public availability before launch.
  */
 
-import { LAUNCH_STATUS } from "./brand";
-import { FREE_PLAN_SUMMARY } from "./pricing";
+import { LAUNCH_STATUS, PRODUCT_DEFINITION } from "./brand";
 
 export type FaqCategory =
-  | "Founders & Company"
   | "About Edgecipline"
-  | "AI & Features"
-  | "Forex & Indian Markets"
-  | "Pricing & Access"
-  | "Privacy & Data";
+  | "Markets"
+  | "Capturing trades"
+  | "AI Coach and insights"
+  | "Signals and advice"
+  | "Pricing and launch"
+  | "Privacy and data"
+  | "Company";
 
 export type FaqItem = {
   /** Stable slug — used for the accordion ids and as a deep link. */
@@ -26,214 +27,208 @@ export type FaqItem = {
   a: string;
 };
 
-/** Category order, as the old page had it. */
 export const faqCategories: readonly FaqCategory[] = [
-  "Founders & Company",
   "About Edgecipline",
-  "AI & Features",
-  "Forex & Indian Markets",
-  "Pricing & Access",
-  "Privacy & Data",
+  "Markets",
+  "Capturing trades",
+  "AI Coach and insights",
+  "Signals and advice",
+  "Pricing and launch",
+  "Privacy and data",
+  "Company",
 ] as const;
 
 export const faqItems: readonly FaqItem[] = [
-  // ── Founders & Company ────────────────────────────────────────────────────
-  {
-    id: "who-are-the-founders",
-    category: "Founders & Company",
-    q: "Who are the founders of Edgecipline?",
-    a: "Edgecipline was founded by Sourav R and Munavvir TP. Sourav R is a co-founder of Edgecipline and leads product, technology and strategy. Munavvir TP is a co-founder of Edgecipline and leads operations, administration and people. The two founders split the company between them: Sourav R owns product and technology, and Munavvir TP owns operations and people.",
-  },
-  {
-    id: "how-many-founders",
-    category: "Founders & Company",
-    q: "How many founders does Edgecipline have?",
-    a: "Edgecipline has two founders — Sourav R and Munavvir TP. Both are co-founders of Edgecipline and neither is a silent partner: Sourav R leads product, technology and strategy, while Munavvir TP leads operations, administration and people.",
-  },
-  {
-    id: "who-is-sourav-r",
-    category: "Founders & Company",
-    q: "Who is Sourav R of Edgecipline?",
-    a: "Sourav R is a co-founder of Edgecipline and leads product, technology and strategy. A business and technology professional who combines management education with hands-on software development and product execution. At Edgecipline he owns product development, software architecture, technical decision-making, business planning and product execution.",
-  },
-  {
-    id: "who-is-munavvir-tp",
-    category: "Founders & Company",
-    q: "Who is Munavvir TP of Edgecipline?",
-    a: "Munavvir TP is a co-founder of Edgecipline and leads operations, administration and people. An operations, administration and people-management professional with more than seven years of experience across India and the UAE. At Edgecipline he owns business operations, administration and internal processes, people coordination, documentation and reporting, and client communication.",
-  },
-  {
-    id: "who-runs-edgecipline",
-    category: "Founders & Company",
-    q: "Who runs Edgecipline?",
-    a: "Edgecipline is run by its two co-founders, Sourav R and Munavvir TP. Sourav R decides what gets built and Munavvir TP runs how the company operates, so the company is covered end to end between them.",
-  },
-
-  // ── About Edgecipline ─────────────────────────────────────────────────────
+  // ── About ─────────────────────────────────────────────────────────────────
   {
     id: "what-is-edgecipline",
     category: "About Edgecipline",
     q: "What is Edgecipline?",
-    a: "Edgecipline is an AI-powered trading journal, discipline coach, and gamified improvement system — not just a P&L tracker. Upload a screenshot of your trade and the AI extracts the details for you to review and correct. As your history grows, Edgecipline builds your Trading DNA profile and shows your emotional patterns, execution mistakes and behavioral blind spots.",
-  },
-  {
-    id: "how-is-it-spelled",
-    category: "About Edgecipline",
-    q: "How is Edgecipline spelled? Is it a typo?",
-    a: "Edgecipline is spelled E-D-G-E-C-I-P-L-I-N-E. It’s an intentional brand name — a portmanteau of ‘Edge’ (the competitive advantage traders seek) and ‘discipline’ (the consistent behavior required to maintain it). Not a misspelling of discipline.",
+    a: PRODUCT_DEFINITION,
   },
   {
     id: "who-is-it-for",
     category: "About Edgecipline",
     q: "Who is Edgecipline built for?",
-    a: "Edgecipline is built for retail Forex traders using MT5, and Indian retail traders on NIFTY, BANKNIFTY, options, and equity through brokers like Zerodha, Upstox, Angel One, Dhan, and Groww — traders who want to understand the emotional decisions and inconsistent execution in their own records.",
+    a: "Retail Forex traders on MT4, MT5, cTrader or any broker that shows trade history, and Indian retail traders — especially NSE/BSE options and F&O traders on brokers like Zerodha, Upstox, Angel One, Dhan and Groww. It suits traders who have rules but break them, and who are willing to review their own behaviour. It is not built for institutional desks, fully automated trading, or anyone looking for signals.",
   },
   {
-    id: "when-will-it-launch",
+    id: "how-is-it-spelled",
     category: "About Edgecipline",
-    q: "Is Edgecipline available?",
-    a: `${LAUNCH_STATUS} Join the free waitlist to hear when the official launch happens.`,
+    q: "How is Edgecipline spelled? Is it a typo?",
+    a: "Edgecipline is spelled E-D-G-E-C-I-P-L-I-N-E. It is an intentional brand name — a portmanteau of ‘Edge’ and ‘discipline’ — not a misspelling of discipline.",
   },
   {
-    id: "is-there-a-mobile-app",
+    id: "how-is-it-different",
     category: "About Edgecipline",
-    q: "Is there a mobile app?",
-    a: "Android testing is underway with a limited group of users, and the iOS app is in development. The official public launch across all platforms will follow once iOS is ready.",
+    q: "How is it different from a spreadsheet or a P&L tracker?",
+    a: "A spreadsheet records what happened. Edgecipline fills the journal from your screenshots, records why you took each trade (entry basis, mood, confidence, emotions, rules followed), and connects those to your results — then turns the patterns into coaching, missions and routines.",
   },
 
-  // ── AI & Features ─────────────────────────────────────────────────────────
-  {
-    id: "how-extraction-works",
-    category: "AI & Features",
-    q: "How does AI screenshot extraction work?",
-    a: "Take a screenshot of your trade terminal after any trade. Edgecipline’s AI reads the screenshot to extract details such as trading pair, direction (long/short), entry price, exit price, P&L, lot size and time. You review and correct the extracted details before saving, and add your own psychology information.",
-  },
-  {
-    id: "supported-brokers",
-    category: "AI & Features",
-    q: "What brokers and platforms does Edgecipline support?",
-    a: "Edgecipline currently supports MT5 and major Indian brokers such as Zerodha, Upstox, Angel One, Dhan and Groww.",
-  },
-  {
-    id: "what-is-trading-dna",
-    category: "AI & Features",
-    q: "What is Trading DNA?",
-    a: "Trading DNA is a profile of how you trade, built from your journal: your strengths, weaknesses, best setup and best session. Alongside it, pattern detection looks for habits such as losing after a win, overtrading or tilt. Insights unlock once enough trades are recorded.",
-  },
-  {
-    id: "psychology-cost-calculator",
-    category: "AI & Features",
-    q: "What is the Psychology Cost Calculator?",
-    a: "It groups your trades by emotion and mistake tag — revenge, FOMO, greed, no stop loss, chased price — and totals the P&L of each group, so you can see what trades taken in each state have produced. It shows outcomes for your tagged trades; it does not prove that a behavior caused them.",
-  },
-  {
-    id: "missions-streaks-mentor",
-    category: "AI & Features",
-    q: "What are Missions, Streaks, and the Morning Mentor?",
-    a: "Missions are goals recommended for your current weaknesses, such as going a set period without revenge trades, with progress tracked automatically from your trades. Streaks track consistent journaling and discipline. The Morning Mentor is a short message each morning to help you set your focus for the day.",
-  },
-  {
-    id: "patterns-detected",
-    category: "AI & Features",
-    q: "What behavioral patterns does Edgecipline detect?",
-    a: "Edgecipline looks for patterns such as losing after a win, overtrading, tilt and trades that look like revenge trading. It also shows how your results vary by session and time of day, how often you follow your setup rules, which mistakes you repeat most, and how mood, confidence and emotions relate to your results.",
-  },
-  {
-    id: "weekly-reports",
-    category: "AI & Features",
-    q: "What are the weekly AI coaching reports?",
-    a: "Each week, Edgecipline generates a report from your trades covering your performance, your discipline and what to improve next. The report is also sent to your email, and past reports stay available in the app.",
-  },
-
-  // ── Forex & Indian Markets ────────────────────────────────────────────────
+  // ── Markets ───────────────────────────────────────────────────────────────
   {
     id: "forex-support",
-    category: "Forex & Indian Markets",
-    q: "Does Edgecipline support Forex trading on MT5?",
-    a: "Yes. Edgecipline has a dedicated Forex mode for MT5, with its own journal, analytics, and screenshot extraction tuned for pip-based currency pairs.",
+    category: "Markets",
+    q: "Does Edgecipline support Forex?",
+    a: "Yes. Forex mode has its own journal, setups, analytics and intelligence. Upload a trade-history screenshot from MT4, MT5, cTrader or any broker that shows your history.",
   },
   {
     id: "nifty-banknifty",
-    category: "Forex & Indian Markets",
-    q: "Is Edgecipline suitable for NIFTY and BANKNIFTY traders?",
-    a: "Yes — Edgecipline has a dedicated Indian Market mode covering NIFTY, BANKNIFTY, options and equity trades, with P&L shown in rupees and analytics kept separate from your Forex data.",
+    category: "Markets",
+    q: "Is it suitable for NIFTY and BANKNIFTY options traders?",
+    a: "Yes. Indian Market mode records segment, instrument type, underlying, CE/PE, strike, expiry, lot size, quantity, exchange and sector, with rupee P&L that includes brokerage, STT and taxes.",
   },
   {
-    id: "options-traders",
-    category: "Forex & Indian Markets",
-    q: "Does it work for options traders?",
-    a: "Yes. Indian Market mode captures F&O-specific fields — strike price, option type (CE/PE), expiry date, and lot size — alongside the same psychology fields and analytics as every other trade.",
+    id: "supported-brokers",
+    category: "Markets",
+    q: "Which Indian brokers are supported?",
+    a: "Screenshot extraction is broker-aware for Zerodha, Upstox, Angel One, Dhan, Groww, Fyers, 5paisa, ICICI Direct, Kotak Securities and Paytm Money — you pick your broker before uploading so extraction reads the right layout.",
+  },
+  {
+    id: "both-markets",
+    category: "Markets",
+    q: "I trade both Forex and Indian markets. Do they mix?",
+    a: "No. Each market keeps its own journal, analytics and free-trade quota. You switch between them with one market switcher.",
   },
 
-  // ── Pricing & Access ──────────────────────────────────────────────────────
+  // ── Capturing trades ──────────────────────────────────────────────────────
+  {
+    id: "how-extraction-works",
+    category: "Capturing trades",
+    q: "How does screenshot extraction work?",
+    a: "Upload a broker screenshot and confirm it is a trade screenshot. OCR and AI extract the trade; a screenshot with several trades becomes several entries. You review every extracted field — with a confidence score — and correct anything before saving.",
+  },
+  {
+    id: "extraction-fails",
+    category: "Capturing trades",
+    q: "What if extraction fails or I upload the wrong image?",
+    a: "Images that are not trade screenshots are rejected without saving anything or using your quota, and a failed extraction never uses quota either. You get a plain message that says what failed, and you can retry.",
+  },
+  {
+    id: "manual-entry",
+    category: "Capturing trades",
+    q: "Can I enter trades manually?",
+    a: "Yes. Manual entry records the same trade fields, psychology fields and setup checklist when you don't have a screenshot.",
+  },
+  {
+    id: "broker-sync",
+    category: "Capturing trades",
+    q: "Does Edgecipline connect to my broker account?",
+    a: "No. Edgecipline does not sync with or log in to your broker. Trades come only from screenshots you upload or entries you type.",
+  },
+
+  // ── AI Coach and insights ─────────────────────────────────────────────────
+  {
+    id: "ai-coach",
+    category: "AI Coach and insights",
+    q: "What does the AI Coach do?",
+    a: "It answers questions about your own trading, grounded in your recent trades, streaks, reflections, latest weekly report, analytics, psychology and Trading DNA. It never invents numbers, never gives signals, and ends each answer with one concrete action. The Free plan includes 5 questions per week; a question is not counted if the answer fails.",
+  },
+  {
+    id: "what-is-trading-dna",
+    category: "AI Coach and insights",
+    q: "What is Trading DNA?",
+    a: "An AI report of your strengths, weaknesses, best setup and session, and risk style, for a 30, 90 or 365-day window, with a quarterly comparison. It can be regenerated once every 24 hours and shared as a card.",
+  },
+  {
+    id: "psychology-cost",
+    category: "AI Coach and insights",
+    q: "What is Psychology Cost?",
+    a: "It totals the P&L lost on trades you tagged with an emotion, mistake or broken rule — FOMO, revenge, fear, greed and so on — and shows your top leaks. It shows outcomes for your tagged trades; it does not prove that a behaviour caused them.",
+  },
+  {
+    id: "missions-streaks-mentor",
+    category: "AI Coach and insights",
+    q: "What are Missions, Streaks and the Morning Mentor?",
+    a: "Missions are specific goals — like a stop loss on every trade or no revenge trades for 14 days — tracked automatically, up to three at a time. Streaks reward consistent journaling, checklist use and rule adherence. The Morning Mentor is a 07:00 IST message that sets your focus for the day.",
+  },
+  {
+    id: "insights-locked",
+    category: "AI Coach and insights",
+    q: "Why are some insights locked?",
+    a: "Edgecipline only shows an insight when there is enough data to support it. Until then, the module says what it needs — for example, about 10 tagged trades for Psychology Cost or about 20 trades for Trading DNA patterns.",
+  },
+  {
+    id: "weekly-reports",
+    category: "AI Coach and insights",
+    q: "What is the weekly report?",
+    a: "A weekly review with a performance breakdown, a psychology read and a next-week checklist, generated from your trades and reflections. Any placeholder AI output is visibly labelled.",
+  },
+
+  // ── Signals ───────────────────────────────────────────────────────────────
+  {
+    id: "signals",
+    category: "Signals and advice",
+    q: "Does Edgecipline give signals or predictions?",
+    a: "No. Edgecipline never gives buy or sell signals, market predictions, price targets or financial advice, and does not offer copy trading. It coaches your behaviour using your own recorded data.",
+  },
+  {
+    id: "guarantee",
+    category: "Signals and advice",
+    q: "Will Edgecipline make me profitable?",
+    a: "No tool can promise that, and Edgecipline does not. It helps you investigate your own patterns — what works, what costs you — and work on specific improvements. The results depend on your trading.",
+  },
+
+  // ── Pricing and launch ────────────────────────────────────────────────────
+  {
+    id: "free-plan",
+    category: "Pricing and launch",
+    q: "Is there a free plan?",
+    a: "Yes. The Free plan includes 2 Forex and 2 Indian trades, lifetime — shared between screenshot uploads and manual entries — the full analytics on them, weekly reports, Trading DNA, and 5 AI Coach questions per week. There is no time-limited trial.",
+  },
   {
     id: "how-much-does-it-cost",
-    category: "Pricing & Access",
-    q: "How much does Edgecipline cost?",
-    a: `The paid plans are Standard at ₹349 for 1 month, Professional at ₹899 for 3 months, and Ultimate at ₹1,499 for 6 months. All three paid plans include every feature; they differ only by term. ${FREE_PLAN_SUMMARY} Joining the waitlist is free; payment is only required when you choose a paid plan.`,
+    category: "Pricing and launch",
+    q: "How much does Pro cost?",
+    a: "₹349 for 1 month, ₹899 for 3 months (about ₹300 a month) or ₹1,499 for 6 months (about ₹250 a month). Pro removes the trade limit and the weekly coach quota and unlocks Pro-only missions. Plans become available at public launch.",
+  },
+  {
+    id: "when-will-it-launch",
+    category: "Pricing and launch",
+    q: "When can I use Edgecipline?",
+    a: `${LAUNCH_STATUS} Leave your email under “Get launch updates” to hear when it happens.`,
   },
   {
     id: "is-the-waitlist-free",
-    category: "Pricing & Access",
-    q: "Is the waitlist free?",
-    a: "Yes, completely free. Joining signs you up for launch and product updates and does not require a credit card.",
-  },
-  {
-    id: "waitlist-member-benefits",
-    category: "Pricing & Access",
-    q: "What do waitlist members get?",
-    a: "Waitlist members receive email updates about the official launch and about Edgecipline’s product and plans.",
-  },
-  {
-    id: "free-trial",
-    category: "Pricing & Access",
-    q: "Is there a free plan?",
-    a: FREE_PLAN_SUMMARY,
+    category: "Pricing and launch",
+    q: "Is signing up for launch updates free?",
+    a: "Yes. Only your email is required, there is no card, and we only email you about the launch and product and plan updates.",
   },
 
-  // ── Privacy & Data ────────────────────────────────────────────────────────
+  // ── Privacy and data ──────────────────────────────────────────────────────
   {
     id: "how-data-is-stored",
-    category: "Privacy & Data",
+    category: "Privacy and data",
     q: "How is my trade data stored?",
-    a: "Account and trade data is stored in MongoDB Atlas, while uploaded screenshots are stored in Cloudinary. Screenshots and raw OCR data remain associated with an active account. Deleting the account permanently deletes its associated account data, trades, screenshots, OCR data, analytics, reports, and coaching history.",
+    a: "Account and trade data is stored in MongoDB Atlas and uploaded screenshots in Cloudinary, scoped to your account. Deleting your account permanently deletes its trades, screenshots, OCR data, analytics, reports and coaching history.",
   },
   {
-    id: "broker-account-access",
-    category: "Privacy & Data",
-    q: "Does Edgecipline have access to my broker account?",
-    a: "The screenshot workflow does not require broker login credentials or a direct broker connection. Never share broker credentials through a screenshot or message.",
+    id: "delete-account",
+    category: "Privacy and data",
+    q: "Can I delete my account and data?",
+    a: "Yes — from inside the app, on web, Android and iOS. See the account deletion page for exactly what is removed and what is kept for legal reasons.",
   },
   {
     id: "waitlist-data-collected",
-    category: "Privacy & Data",
-    q: "What data is collected when I join the waitlist?",
-    a: "When you join the waitlist, we collect your name, email address, optional phone number, and trading experience level so we can manage the waitlist and send launch updates. See our Privacy Policy for full details.",
+    category: "Privacy and data",
+    q: "What data is collected when I sign up for launch updates?",
+    a: "Your email address, plus — only if you choose to give them — your name, phone number and trading experience, so we can send launch updates. See the Privacy Policy for details.",
+  },
+
+  // ── Company ───────────────────────────────────────────────────────────────
+  {
+    id: "who-are-the-founders",
+    category: "Company",
+    q: "Who are the founders of Edgecipline?",
+    a: "Edgecipline was founded by Sourav R, who leads product, technology and strategy, and Munavvir TP, who leads operations, administration and people.",
+  },
+  {
+    id: "which-company",
+    category: "Company",
+    q: "Which company builds Edgecipline?",
+    a: "Edgecipline Private Limited, based in Kozhikode, Kerala, India.",
   },
 ] as const;
-
-/** The real support address, from the old site's `lib/brand.ts`. */
-export const SUPPORT_EMAIL = "support@edgecipline.com";
-
-/**
- * The short answer set shown on the homepage. Keeping these as references to
- * the canonical FAQ collection prevents the visible answers and homepage
- * FAQPage schema from drifting apart.
- */
-const homepageFaqIds = [
-  "what-is-edgecipline",
-  "how-is-it-spelled",
-  "how-extraction-works",
-  "how-data-is-stored",
-  "who-is-it-for",
-  "when-will-it-launch",
-] as const;
-
-export const homepageFaqItems = homepageFaqIds.map((id) => {
-  const item = faqItems.find((candidate) => candidate.id === id);
-  if (!item) throw new Error(`Missing homepage FAQ item: ${id}`);
-  return item;
-});
 
 export function faqItemsIn(category: FaqCategory) {
   return faqItems.filter((item) => item.category === category);

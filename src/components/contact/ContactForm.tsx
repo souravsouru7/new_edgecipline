@@ -205,7 +205,7 @@ export function ContactForm() {
           </button>
 
           <p className={css("ctFormNote")}>
-            No mail app? Copy the address instead —{" "}
+            Prefer email? Copy the address —{" "}
             <button className={css("ctCopy")} type="button" data-done={copied ? "" : undefined} onClick={copy}>
               {copied ? <Check aria-hidden="true" size={13} /> : <Copy aria-hidden="true" size={13} />}
               {copied ? "Copied" : CONTACT_EMAIL}
