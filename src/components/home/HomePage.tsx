@@ -7,6 +7,7 @@ import {
   plans, reality, routine, tourStops, workflowNotes, type Screen,
 } from "@/data/home";
 import type { CSSProperties } from "react";
+import { FOUNDERS_PATH, founderPath, founders } from "@/data/founders";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Assessment } from "./Assessment";
 import { MistakeCalculator } from "./MistakeCalculator";
@@ -302,6 +303,39 @@ export function HomePage() {
                 <summary>{item.q}</summary>
                 <p>{item.a}</p>
               </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Founders ─────────────────────────────────────────────────── */}
+      <section className={h.band} id="founders" aria-labelledby="founders-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>The founders</span>
+              <h2 id="founders-title" className={h.h2}>Built by two co-founders <em>of Edgecipline Private Limited.</em></h2>
+            </div>
+            <p className={h.sub}>One owns what gets built, the other owns how the company runs. <Link href="/about">About Edgecipline</Link> · <Link href={FOUNDERS_PATH}>Meet the founders</Link></p>
+          </div>
+          <div className={h.founders}>
+            {founders.map((f, i) => (
+              <article key={f.slug} className={h.founder} aria-labelledby={`home-founder-${f.slug}`} data-r="" style={st(i)}>
+                <Image
+                  className={h.founderImg}
+                  src={f.image.src}
+                  width={f.image.width}
+                  height={f.image.height}
+                  sizes="(max-width: 720px) 96px, 140px"
+                  alt={`Portrait of ${f.name}, ${f.jobTitle} at Edgecipline`}
+                />
+                <div className={h.founderBody}>
+                  <p className={h.founderRole}>{f.jobTitle}</p>
+                  <h3 id={`home-founder-${f.slug}`}>{f.name}</h3>
+                  <p>{f.bio}</p>
+                  <Link className={h.more} href={founderPath(f)}>Read {f.name}’s profile →</Link>
+                </div>
+              </article>
             ))}
           </div>
         </div>

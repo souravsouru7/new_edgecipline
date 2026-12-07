@@ -7,13 +7,27 @@ import { BRAND_NAME, CONTENT_UPDATED, OG_LOCALE, ORGANIZATION_ID, TWITTER_DEFAUL
  * Graph and Twitter. No `images`: a segment's `opengraph-image.tsx` (or the
  * sitewide card) supplies them through the file convention.
  */
-export function pageMeta({ path, title, description }: { path: string; title: string; description: string }): Metadata {
+export function pageMeta({
+  path,
+  title,
+  description,
+  profile,
+}: {
+  path: string;
+  title: string;
+  description: string;
+  /** Founder profiles: Open Graph `profile` type instead of `website`. */
+  profile?: { firstName: string };
+}): Metadata {
   const url = absoluteUrl(path);
+  const og = profile
+    ? { type: "profile" as const, firstName: profile.firstName }
+    : { type: "website" as const };
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { siteName: BRAND_NAME, locale: OG_LOCALE, type: "website", title, description, url },
+    openGraph: { siteName: BRAND_NAME, locale: OG_LOCALE, ...og, title, description, url },
     twitter: { ...TWITTER_DEFAULTS, card: "summary_large_image", title, description },
   };
 }
@@ -28,6 +42,7 @@ export function pageGraph({
   description,
   crumb,
   type = "WebPage",
+  parents = [],
   extra = [],
 }: {
   path: string;
@@ -35,9 +50,12 @@ export function pageGraph({
   description: string;
   crumb: string;
   type?: string;
+  /** Intermediate breadcrumb levels between Home and this page: [name, path]. */
+  parents?: readonly (readonly [string, string])[];
   extra?: readonly unknown[];
 }) {
   const url = absoluteUrl(path);
+  const trail: [string, string][] = [["Home", absoluteUrl("/")], ...parents.map(([n, p]) => [n, absoluteUrl(p)] as [string, string]), [crumb, url]];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -54,10 +72,7 @@ export function pageGraph({
       },
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-          { "@type": "ListItem", position: 2, name: crumb, item: url },
-        ],
+        itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
       },
       ...extra,
     ],

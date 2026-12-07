@@ -6,15 +6,17 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { EvidenceLabel } from "@/components/site/ui";
 import p from "@/components/site/pages.module.css";
 import s from "@/components/site/site.module.css";
-import { INTRO, MISSION, PROBLEM, VISION, audience, factSheet, founders, launchStatus, principles, voice } from "@/data/about";
+import { FounderCards } from "@/components/founders/FounderCards";
+import { INTRO, MISSION, PROBLEM, VISION, audience, factSheet, launchStatus, principles, voice } from "@/data/about";
 import { BRAND_ETYMOLOGY, FOUNDING_YEAR, HEADQUARTERS_DISPLAY, LEGAL_NAME, ORGANIZATION_ID, PRODUCT_DEFINITION, jsonLd } from "@/data/brand";
-import { isList, isNotList, missingQuestions } from "@/data/home";
+import { FOUNDERS_PATH, FOUNDERS_STATEMENT, founderPath, founders } from "@/data/founders";
+import { introFlow, isList, isNotList, missingQuestions } from "@/data/home";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/about";
-const title = "About — Why We Built an AI Discipline Coach | Edgecipline";
+const title = "About Edgecipline — Why We Built an AI Discipline Coach";
 const description =
-  "Why Edgecipline exists: an AI discipline coach for retail traders, built by Edgecipline Private Limited. The problem it solves, our mission and vision, who it is for, and the product principles we hold to.";
+  "Why Edgecipline exists: an AI discipline coach and trading journal for retail traders, built by Edgecipline Private Limited and founded by Sourav R and Munavvir TP. The problem it solves, our mission and the principles we hold to.";
 
 export const metadata = pageMeta({ path, title, description });
 
@@ -22,9 +24,41 @@ const graph = pageGraph({ path, title, description, crumb: "About", type: "About
 // AboutPage is about the organisation defined in the root layout.
 (graph["@graph"][0] as Record<string, unknown>).about = { "@id": ORGANIZATION_ID };
 
+/**
+ * "Edgecipline, answered": the six questions people (and answer engines) ask
+ * most, each answered in plain words from copy already on this site. Visible
+ * text only, no FAQPage markup — /faq owns that.
+ */
+const answers: readonly (readonly [string, React.ReactNode])[] = [
+  ["What is Edgecipline?", <>{PRODUCT_DEFINITION} {BRAND_ETYMOLOGY}</>],
+  [
+    "Who founded Edgecipline?",
+    <>
+      {FOUNDERS_STATEMENT} Read the profiles of{" "}
+      {founders.map((f, i) => (
+        <span key={f.slug}>{i > 0 && " and "}<Link href={founderPath(f)}>{f.name}</Link></span>
+      ))}
+      .
+    </>,
+  ],
+  [
+    "What does Edgecipline do?",
+    <>It turns a broker screenshot — or a five-tap Quick log — into one journal record that connects the trade, the trader’s psychology and their setup rules. It then shows what emotions, mistakes and broken rules cost in money, and ends every insight with one specific next action. It never gives signals, market predictions or financial advice. <Link href="/features">See every feature</Link>.</>,
+  ],
+  ["What problem does Edgecipline solve?", <>{INTRO} {PROBLEM.join(" ")}</>],
+  ["What is Edgecipline’s mission?", <>{MISSION}</>],
+  [
+    "How does the Edgecipline trading journal work?",
+    <>
+      {introFlow.map(([name, text], i) => <span key={name}>{i > 0 && " "}<strong>{i + 1}. {name}.</strong> {text}</span>)}{" "}
+      <Link href="/how-it-works">How it works, in full</Link>.
+    </>,
+  ],
+];
+
 export default function AboutPage() {
   return (
-    <SiteShell launchCta="07">
+    <SiteShell launchCta="09">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
 
       <PageHero
@@ -139,15 +173,28 @@ export default function AboutPage() {
       </Section>
 
       {/* ── 06 Company ─────────────────────────────────────────────── */}
-      <Section id="company" n="06" tone="paper" layout="split" label="The company" title={[LEGAL_NAME, "and the people behind it."]} lead={<p>{HEADQUARTERS_DISPLAY} · Founded {FOUNDING_YEAR}</p>}>
-        <ul className={s.plainList}>
+      <Section id="company" n="06" tone="paper" label="The company" title={[LEGAL_NAME, "and the people behind it."]} lead={<p>{HEADQUARTERS_DISPLAY} · Founded {FOUNDING_YEAR}. {FOUNDERS_STATEMENT}</p>}>
+        <FounderCards />
+        <ul className={s.plainList} style={{ marginTop: 40 }}>
           <li data-anim="rise" id="name"><strong>The name</strong> — {BRAND_ETYMOLOGY}</li>
-          {founders.map((f) => <li key={f.name} data-anim="rise"><strong>{f.name}</strong> — {f.role}</li>)}
+          <li data-anim="rise"><strong>Founders</strong> — <Link href={FOUNDERS_PATH}>Meet the founders of Edgecipline</Link>.</li>
         </ul>
         <p className={p.note} data-anim="rise">
           <strong>{launchStatus.eyebrow}.</strong> {launchStatus.body}
         </p>
         <p className={s.fine}>Questions? <Link href="/contact">Contact us</Link>.</p>
+      </Section>
+
+      {/* ── 07 Plain answers ────────────────────────────────────────── */}
+      <Section id="answers" n="07" layout="split" label="In plain words" title={["Edgecipline,", "answered."]} lead={<p>Six questions, answered from what is documented on this site.</p>}>
+        <div>
+          {answers.map(([q, a]) => (
+            <div key={q} data-anim="rise" style={{ paddingBlock: 18, borderTop: "1px solid var(--line)" }}>
+              <h3 style={{ fontSize: 20, fontWeight: 700 }}>{q}</h3>
+              <p style={{ marginTop: 8, color: "var(--muted)" }}>{a}</p>
+            </div>
+          ))}
+        </div>
       </Section>
 
       {/* ── Fact sheet: one quotable summary for people, search and AI ── */}

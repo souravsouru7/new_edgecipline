@@ -308,13 +308,23 @@
 @keyframes ldLift { to { transform: translateY(-101%); visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .loader { display: none; } }
 
+/* ── Founders ───────────────────────────────────────────────────────── */
+.founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.founder { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 24px; align-items: start; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: #ffffff; }
+.founderImg { width: 140px; height: 140px; border-radius: 16px; object-fit: cover; background: var(--mint-2); }
+.founderBody { display: grid; gap: 8px; justify-items: start; }
+.founderBody h3 { font-size: 24px; }
+.founderBody p { color: var(--muted); font-size: 15px; }
+.founderBody .founderRole { color: var(--green); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.founderBody .more { margin-top: 4px; }
+
 /* ── Responsive ─────────────────────────────────────────────────────── */
 @media (max-width: 1180px) {
   .routine { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .outcomes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1024px) {
-  .heroGrid, .prob, .secHead, .toolGrid, .faq { grid-template-columns: 1fr; }
+  .heroGrid, .prob, .secHead, .toolGrid, .faq, .founders { grid-template-columns: 1fr; }
   .steps, .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps li:nth-child(2) .stepNum i { display: none; }
   .s7, .s5, .s4, .s8 { grid-column: span 12; }
@@ -325,6 +335,8 @@
 @media (max-width: 720px) {
   .stripIn { flex-wrap: wrap; }
   .cards2, .isGrid, .plans, .outcomes { grid-template-columns: 1fr; }
+  .founder { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 20px; }
+  .founderImg { width: 96px; height: 96px; }
   .routine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tag span { display: none; }
   .callout { top: 4%; }
@@ -342,6 +354,7 @@
   .gSit { min-height: 0; font-size: 17px; }
   .routine { grid-template-columns: 1fr; }
   .eyebrow b { display: block; margin: 0 0 4px; padding: 0; border: 0; }
+  .founder { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gLive i, .gShake .gChart, .gView, .marquee .logos { animation: none; }

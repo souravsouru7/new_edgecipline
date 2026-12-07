@@ -7,7 +7,7 @@ import { StatusPage, statusStyles } from "@/components/status/StatusPage";
  * The 404.
  *
  * It catches any URL the app does not route. (Removed sections — /blog,
- * /founders, /story — are permanently redirected in next.config.ts instead.)
+ * /story — are permanently redirected in next.config.ts instead.)
  *
  * The `robots` field is not optional here, which is worth spelling out
  * because it looks redundant. Next does inject
