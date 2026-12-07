@@ -9,11 +9,11 @@ import {
   SITE_DESCRIPTION,
   absoluteUrl,
 } from "@/data/brand";
-import { founders, launchStatus } from "@/data/about";
+import { factSheet, founders, launchStatus } from "@/data/about";
 import { faqCategories, faqItems, faqItemsIn } from "@/data/faq";
 import { featurePillars, features } from "@/data/features";
 import { forex, indian } from "@/data/markets";
-import { PRICING_FOOTNOTE, compareRows, freePlan, proLines, proPlans } from "@/data/pricing";
+import { PLAN_QUALITY_NOTE, PRICING_FOOTNOTE, compareRows, plans } from "@/data/pricing";
 
 /**
  * /llms.txt and /llms-full.txt.
@@ -42,9 +42,8 @@ const u = absoluteUrl;
 
 const pricingLines = () =>
   [
-    `- **Free** — ${freePlan.price}, ${freePlan.term.toLowerCase()}: ${freePlan.lines.join("; ")}.`,
-    ...proPlans.map((pl) => `- **Pro, ${pl.term}** — ${pl.price} (${pl.perMonth}).`),
-    `- Pro adds: ${proLines.join("; ")}; Pro-only missions.`,
+    ...plans.map((pl) => `- **${pl.name}** — ${pl.price} ${pl.term} (${pl.forWho.toLowerCase()}): ${pl.lines.join("; ")}.`),
+    `- ${PLAN_QUALITY_NOTE}`,
   ].join("\n");
 
 /** `- [title](url): note` — the link line the convention is built from. */
@@ -76,7 +75,13 @@ ${BRAND_NAME} (${BRAND_SLOGAN}) is a product of ${LEGAL_NAME}. ${BRAND_PROMISE}
 - **Pricing**: quoted in Indian Rupees (INR). ${PRICING_FOOTNOTE.replace(/^All prices in INR\. /, "")}
 - **Founded by**: ${founders.map((f) => `${f.name} (${f.role})`).join(" and ")}.
 - **Contact**: ${CONTACT_EMAIL}
-- **Canonical site**: ${u("/")}`;
+- **Canonical site**: ${u("/")}
+
+## Edgecipline at a glance
+
+${factSheet.map(([k, v]) => `- **${k}**: ${v}`).join("\n")}
+
+Source: ${u("/about#facts")}`;
 }
 
 /** The short map. */
@@ -162,9 +167,9 @@ export function llmsFullTxt() {
 
   const planBlocks = `${pricingLines()}
 
-| Capability | Free | Pro |
-|---|---|---|
-${compareRows.map(([k, free, pro]) => `| ${k} | ${free} | ${pro} |`).join("\n")}`;
+| Capability | Free | Starter | Pro | Elite |
+|---|---|---|---|---|
+${compareRows.map(([k, free, starter, pro, elite]) => `| ${k} | ${free} | ${starter} | ${pro} | ${elite} |`).join("\n")}`;
 
   return `${header()}
 

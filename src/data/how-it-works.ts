@@ -4,7 +4,8 @@
  * performance and patterns → explore coaching and DNA → work on improvements
  * through missions, checklists and reflection."
  *
- * Facts from PRD v3.0 §9, §11 (user flows) and §12.7 (unlock thresholds).
+ * Facts from PRD v4.0 §9, §11 (user flows) and §12.7 (unlock thresholds).
+ * Positioning: the coach leads; capture is how the coach is fed.
  */
 
 import { hero, pillars, tourStops, workflowScreens, type Screen } from "./home";
@@ -26,11 +27,11 @@ export const steps: readonly Step[] = [
   {
     id: "capture",
     name: "Capture",
-    title: "Upload a screenshot — or type the trade in",
-    text: "Pick a screenshot of your broker's trade history, preview it and confirm it is a trade screenshot. In Indian Market mode you choose your broker first, so extraction reads the right layout. No screenshot? Manual entry records the same fields.",
+    title: "Snap your trade — or Quick log it in five taps",
+    text: "Pick a screenshot of your broker's trade history, preview it and confirm it is a trade screenshot. In Indian Market mode you choose your broker first, so extraction reads the right layout. No screenshot? Quick log records a trade in five taps, and logging is never paywalled.",
     points: [
-      "Your quota is checked before any extraction runs.",
-      "Images that are not trade screenshots are rejected without saving anything or using quota.",
+      "Your AI read allowance is checked before any extraction runs.",
+      "Images that are not trade screenshots are rejected without saving anything or using an AI read.",
       "Progress shows as uploading, queued, processing, then completed or failed.",
     ],
     screen: workflowScreens.upload,
@@ -42,7 +43,7 @@ export const steps: readonly Step[] = [
     text: "OCR and AI read the image. A screenshot with several trades becomes several entries. Each field is shown with a confidence score, and you correct anything before it is saved.",
     points: [
       "You stay in control of the record — nothing is saved until you confirm.",
-      "A failed extraction never uses quota, and you can retry.",
+      "A failed extraction never uses an AI read, and you can retry.",
       "If extraction takes longer than expected, the app says so and offers a retry.",
     ],
     screen: null,
@@ -101,10 +102,12 @@ export const steps: readonly Step[] = [
 
 /** PRD §11.1 steps 7–8: the daily and weekly loops. */
 export const dailyLoop = [
-  ["07:00 IST", "Morning Mentor", "A message that sets one focus for the day."],
+  ["07:00", "Morning Mentor", "A message that sets one focus for the day."],
+  ["Open Home", "Pre-market Plan (Pro)", "What to avoid today and three rules, from your own losses."],
   ["Before trading", "Pre-trade checklist", "Tick your setup rules; get an A+, Moderate or Low grade."],
-  ["After each trade", "Log it", "Screenshot or manual entry — or tap “No Trade Today”."],
+  ["After each trade", "Log it", "Snap a screenshot or Quick log — or tap “No Trade Today”."],
   ["Evening", "Reflection", "Plan followed? Mood, confidence, one improvement. About 30 seconds."],
+  ["Next morning", "Mind Score", "Your psychology score — never P&L — moves with what you did."],
 ] as const;
 
 export const weeklyLoop = [
@@ -124,8 +127,8 @@ export const unlocks = [
 
 /** PRD §6.3 + §9.4 + §9.12: failures are honest and recoverable. */
 export const honesty = [
-  ["A failed extraction is free", "If extraction fails, nothing is saved and your free-trade quota is untouched. Retry when you are ready."],
-  ["A failed coach answer is refunded", "If the AI fails to answer, the question is not counted against your weekly quota, and you can retry in place."],
+  ["A failed extraction is free", "If extraction fails, nothing is saved and no AI read is used. Retry when you are ready."],
+  ["A failed coach answer is refunded", "If the AI fails to answer, the question is not counted, and you can retry in place."],
   ["Errors in plain language", "Upstream AI errors are translated into plain messages that say what failed — never raw provider text."],
   ["No guessing with thin data", "An insight that needs more trades shows a locked state with what is needed, instead of inventing a pattern."],
 ] as const;
@@ -136,8 +139,8 @@ export const reviewFacts = [
   ["Confidence score", "Shown with the extraction"],
   ["Corrections", "Edit any field first"],
   ["Several trades in one image", "Become several entries"],
-  ["Not a trade screenshot", "Rejected, no quota used"],
-  ["Extraction fails", "No quota used, retry"],
+  ["Not a trade screenshot", "Rejected, no AI read used"],
+  ["Extraction fails", "No AI read used, retry"],
 ] as const;
 
 export { hero };

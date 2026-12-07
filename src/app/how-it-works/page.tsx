@@ -15,7 +15,7 @@ import { pageGraph, pageMeta } from "@/lib/page-meta";
 const path = "/how-it-works";
 const title = "How It Works — From Broker Screenshot to Coaching | Edgecipline";
 const description =
-  "How Edgecipline works, step by step: upload a broker screenshot or enter a trade, review the extracted fields, save a structured trade with psychology, analyse your patterns, ask the AI Coach and improve with missions, checklists and reflection.";
+  "How the Edgecipline AI Discipline Coach works, step by step: snap a broker screenshot or Quick log a trade, review it, see what your emotions cost you, ask the AI Coach, and improve with Mind Score, missions, checklists and reflection.";
 
 export const metadata = pageMeta({ path, title, description });
 
@@ -85,16 +85,16 @@ export default function HowItWorksPage() {
         title={["From one screenshot", "to next week’s plan."]}
         lede={
           <p>
-            Edgecipline removes the friction from journaling, then turns the journal into coaching about your behaviour — never predictions about the market. Six steps, end to end.
+            Edgecipline is an AI discipline coach: a screenshot feeds it your trades, and it turns them into coaching about your behaviour — never predictions about the market. Six steps, end to end.
           </p>
         }
-        wedge="Just screenshot your broker. Review it. Save a structured trade."
+        wedge="Just screenshot your broker. Your coach does the rest."
         secondary={["Every feature", "/features"]}
         aside={
           <div className={s.trace} style={{ padding: 24 }}>
-            <p className={s.recordHead}><span>Behaviour trace</span><span>A journal becomes a pattern</span></p>
+            <p className={s.recordHead}><span>Behaviour trace</span><span>Your coach finds the pattern</span></p>
             <BehaviourTrace />
-            <p className={s.traceFoot}>Not a signal. Evidence from your own journal.</p>
+            <p className={s.traceFoot}>Not a signal. Coaching from your own trades.</p>
           </div>
         }
       />

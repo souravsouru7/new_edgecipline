@@ -13,9 +13,9 @@ import { hero } from "@/data/home";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/features";
-const title = "Features — AI Trading Journal & Discipline Coach | Edgecipline";
+const title = "Features of the AI Discipline Coach | Edgecipline";
 const description =
-  "Every Edgecipline feature explained: screenshot-to-journal, setups and checklists, performance analytics, psychology cost, AI Coach, Trading DNA, missions and streaks — what each does, how it works and how it helps.";
+  "Every feature of Edgecipline, the AI Discipline Coach: AI Coach, Loss Debrief, Pre-market Plan, Mind Score, Leak Scan, Tilt Guard, psychology cost, Trading DNA, missions and streaks — fed by a broker screenshot.";
 
 export const metadata = pageMeta({ path, title, description });
 
@@ -72,7 +72,7 @@ export default function FeaturesPage() {
         title={["Every feature,", "explained plainly."]}
         lede={
           <p>
-            Edgecipline turns broker screenshots into a structured trading journal, then uses your own recorded data to show what is working, what is costing you and what to work on next. Here is every current capability — what it does, how it works, the problem it addresses and how it helps.
+            Edgecipline is an AI discipline coach. Snap a broker screenshot and it logs the trade, then uses your own data to show what is working, what is costing you and what to work on next. Here is every current capability — what it does, how it works, the problem it addresses and how it helps.
           </p>
         }
         secondary={["See how it works", "/how-it-works"]}
@@ -111,7 +111,7 @@ export default function FeaturesPage() {
         id="tour"
         n="03"
         label="Interactive product tour"
-        title={["Walk through the app.", "Journal to Trading DNA."]}
+        title={["Walk through your coach.", "Journal to Trading DNA."]}
         lead={<p>Real screens from the Edgecipline app, in its own light appearance.</p>}
       >
         <div data-anim="rise"><ProductTour /></div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { bricolage, instrument, jakarta, jetbrains } from "@/components/site/fonts";
+import { inter, jakarta } from "@/components/site/fonts";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import s from "@/components/site/site.module.css";
@@ -14,6 +14,7 @@ import {
   BRAND_NAME,
   BRAND_SLOGAN,
   CONTACT_EMAIL,
+  CONTENT_UPDATED,
   FOUNDING_YEAR,
   HEADQUARTERS,
   LEGAL_NAME,
@@ -34,6 +35,7 @@ import {
   absoluteUrl,
   jsonLd,
 } from "@/data/brand";
+import { founders } from "@/data/about";
 import "./globals.css";
 // The marketing site's canvas, shared tokens, Lenis rules and the waitlist
 // dialog. Page styling lives in the CSS Modules under components/site/.
@@ -47,7 +49,7 @@ import "@/components/site/site-global.css";
  *   JetBrains Mono       numbers, labels and trade data
  * Set on <html> so the top-level waitlist dialog gets them too.
  */
-const fontVars = [bricolage.variable, instrument.variable, jakarta.variable, jetbrains.variable].join(" ");
+const fontVars = [jakarta.variable, inter.variable].join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -112,15 +114,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * The viewport. Every marketing page sits on the deep charcoal canvas
- * (#070B0F), so browser chrome is tinted to match and the browser paints a
- * dark canvas before the stylesheet applies.
+ * The viewport. Marketing pages use the "Fresh Mint" palette: pure white with
+ * light-green sections, so browser chrome stays white.
  *
  * No `maximumScale` or `userScalable`: pinch-zoom stays available.
  */
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#070b0f",
+  colorScheme: "light",
+  themeColor: "#ffffff",
 };
 
 /**
@@ -165,6 +166,9 @@ const siteGraph = {
       publishingPrinciples: absoluteUrl("/about#principles"),
       description: SITE_DESCRIPTION,
       foundingDate: FOUNDING_YEAR,
+      founder: founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role.replace(/^Co-Founder — /, "Co-Founder, ") })),
+      numberOfEmployees: { "@type": "QuantitativeValue", minValue: 2 },
+      knowsAbout: ["Trading psychology", "Trading discipline", "Trading journals", "Forex trading", "Indian F&O options trading", "AI coaching"],
       address: { "@type": "PostalAddress", ...HEADQUARTERS },
       areaServed: [...AREA_SERVED],
       logo: {
@@ -193,7 +197,7 @@ const siteGraph = {
       alternateName: SITE_ALTERNATE_NAMES,
       description: SITE_DESCRIPTION,
       inLanguage: "en-IN",
-      keywords: ["Edgecipline", "Edgecipline app", "Edgecipline trading journal", "AI discipline coach", "trading journal", "Forex trading journal", "F&O trading journal"],
+      keywords: ["Edgecipline", "Edgecipline app", "AI discipline coach", "AI trading coach", "trading discipline coach", "trading psychology coach", "Forex trading coach", "F&O trading coach", "trading journal"],
       publisher: { "@id": ORGANIZATION_ID },
       about: { "@id": BRAND_ID },
     },
@@ -214,7 +218,7 @@ const siteGraph = {
       "@id": SOFTWARE_ID,
       name: BRAND_NAME,
       applicationCategory: "FinanceApplication",
-      applicationSubCategory: "Trading journal",
+      applicationSubCategory: "AI trading discipline coach",
       disambiguatingDescription: BRAND_DISAMBIGUATION,
       operatingSystem: ["Web", "Android", "iOS"],
       description: SITE_DESCRIPTION,
@@ -224,17 +228,21 @@ const siteGraph = {
       brand: { "@id": BRAND_ID },
       // Uncomment once the Android app is public on Google Play.
       // sameAs: ["PLAY_STORE_URL_HERE"],
+      dateModified: CONTENT_UPDATED,
+      isAccessibleForFree: true,
       featureList: [
-        "Screenshot-to-journal: OCR and AI trade extraction from broker screenshots",
-        "Manual trade entry with psychology fields",
+        "AI Coach Chat, AI Loss Debrief and AI Pre-market Plan grounded in your own trades",
+        "Mind Score: a 0-100 trading psychology score that never uses P&L",
+        "AI Leak Scan and Psychology Cost: what emotions and broken rules cost you in money",
+        "Tilt Guard and P&L without mistakes",
+        "Snap your trade: OCR and AI trade extraction from broker screenshots, plus five-tap Quick log",
         "Forex and Indian Market (stocks and F&O) modes",
         "Setup Builder, setup scoring and pre-trade checklists",
         "Performance analytics by instrument, strategy, session and time",
         "Psychology analytics, Psychology Cost and revenge/tilt detection",
         "Intelligence Hub, AI Coach insights and Trading DNA report",
-        "AI Coach Chat grounded in your own trades",
-        "Missions, journal, checklist and rule streaks",
-        "Morning Mentor, evening reflection and weekly reports",
+        "Missions, 30-Day Discipline Programme, journal, checklist and rule streaks",
+        "Morning Mentor, evening reflection, weekly reports, Report Card, Monthly review and Coach Letter",
       ],
     },
   ],
@@ -266,6 +274,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {SOCIAL_PROFILES.map((href) => (
           <link key={href} rel="me" href={href} />
         ))}
+        {/* Plain-text summaries written for AI assistants and answer engines. */}
+        <link rel="alternate" type="text/plain" title="Edgecipline summary for AI assistants" href="/llms.txt" />
+        <link rel="alternate" type="text/plain" title="Edgecipline full facts for AI assistants" href="/llms-full.txt" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteGraph) }} />
         {/* The persistent site chrome: rendered once, kept across client
             navigations. Pages render their sections inside <main> through

@@ -7,35 +7,60 @@
    ========================================================================== */
 
 :root {
-  --ink: #070b0f;
-  --ink-2: #0d141b;
-  --ink-3: #131c25;
-  --line: rgba(164, 173, 181, .18);
-  --line-2: rgba(164, 173, 181, .3);
-  --green: #16c784;
-  --green-2: #6be7c0;
-  --green-dim: rgba(22, 199, 132, .14);
-  --text: #f5f7f8;
-  --muted: #a4adb5;
-  --red: #e2615f;
-  --gold: #d4a52c;
-  --paper: #f0eee9;
-  --paper-ink: #0f1923;
-  --paper-muted: #4d5862;
-  --paper-line: rgba(15, 25, 35, .14);
-  --app-green: #0d9e6e;
-  --ui: var(--home-font-ui), "Plus Jakarta Sans", system-ui, sans-serif;
-  --data: var(--home-font-data), "JetBrains Mono", ui-monospace, monospace;
-  --display: var(--home-font-display), var(--ui);
-  --serif: var(--home-font-serif), Georgia, serif;
+  /* Palette "Fresh Mint" (owner's choice, Dec 2026): pure white, light green
+     sections, one green for actions. Old token names stay as aliases:
+     "ink" = the white canvas, "paper" = the mint section. */
+  --bg: #ffffff;
+  --bg-2: #f2fbf5;
+  --bg-3: #e7f8ec;
+  --surface: #ffffff;
+  --mint: #e7f8ec;
+  --mint-2: #d4f5de;
+  --green-fill: #16a34a;
+  --green-deep: #166534;
+  --deep: #0f2419;
+  --forest-900: #0f2419;
+  --forest-800: #14532d;
+  --forest-700: #15803d;
+  --lime: #bbf7d0;
+  --lime-2: #dcfce7;
+  --on-dark: #ffffff;
+  --on-dark-muted: #d1f3dc;
+  --grad-hero: linear-gradient(180deg, #ecfbf1 0%, #ffffff 100%);
+  --grad-green: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+  --grad-lime: var(--grad-green);
+  --shadow-card: 0 1px 2px rgba(15, 36, 25, .04), 0 12px 32px rgba(15, 36, 25, .07);
+
+  --ink: var(--bg);
+  --ink-2: var(--bg-2);
+  --ink-3: var(--bg-3);
+  --line: rgba(15, 36, 25, .1);
+  --line-2: rgba(15, 36, 25, .18);
+  --green: #15803d;
+  --green-2: #16a34a;
+  --green-dim: rgba(22, 163, 74, .1);
+  --text: #0f2419;
+  --muted: #557064;
+  --red: #dc2626;
+  --gold: #b45309;
+  --paper: var(--bg-2);
+  --paper-2: var(--bg-3);
+  --paper-ink: var(--text);
+  --paper-muted: var(--muted);
+  --paper-line: var(--line);
+  --app-green: #15803d;
+  --ui: var(--home-font-ui), "Inter", system-ui, sans-serif;
+  --data: var(--ui);
+  --display: var(--home-font-display), "Plus Jakarta Sans", var(--ui);
+  --serif: var(--display);
   --ease: cubic-bezier(.2, .7, .1, 1);
 }
 
 html,
 body {
-  background: #070b0f;
-  color: #f5f7f8;
-  color-scheme: dark;
+  background: #ffffff;
+  color: #0f2419;
+  color-scheme: light;
 }
 
 /* Lenis handles smoothness and anchor offsets; native smooth scrolling on top
@@ -56,7 +81,7 @@ html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
-::selection { background: rgba(22, 199, 132, .35); color: #fff; }
+::selection { background: var(--mint-2); color: var(--deep); }
 
 /* ── Waitlist dialog (components/waitlist/WaitlistDialog.tsx) ─────────── */
 .edg-dialog {
@@ -65,19 +90,19 @@ html.lenis body { height: auto; }
   max-height: min(calc(100dvh - 32px), 800px);
   margin: auto; padding: clamp(22px, 4vw, 34px);
   border: 1px solid var(--line-2); border-radius: 22px;
-  background: var(--ink-2); color: var(--text);
-  box-shadow: 0 40px 120px rgba(0, 0, 0, .6), 0 0 0 1px rgba(22, 199, 132, .08);
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 40px 120px rgba(15, 36, 25, .22), 0 0 0 1px rgba(15, 36, 25, .06);
   font-family: var(--ui);
   overflow-y: auto; overscroll-behavior: contain;
 }
-.edg-dialog::backdrop { background: rgba(3, 6, 8, .72); backdrop-filter: blur(6px); }
+.edg-dialog::backdrop { background: rgba(15, 36, 25, .45); backdrop-filter: blur(6px); }
 .edg-dialog[open] { animation: edgDialogIn .35s var(--ease); }
 @keyframes edgDialogIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 .edg-dialog h2 {
   margin: 0 40px 10px 0; font-family: var(--display); font-size: clamp(28px, 4vw, 38px);
   font-weight: 800; letter-spacing: -.03em; line-height: 1.02;
 }
-.edg-dialog h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--green); }
+.edg-dialog h2 em { font-style: normal; color: var(--green); }
 .edg-dialog > p { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
 .edg-dialog-close {
   position: absolute; top: 18px; right: 18px; display: grid; place-items: center;

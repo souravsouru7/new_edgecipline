@@ -54,18 +54,18 @@ export function ogCard({ eyebrow, title, lede, foot }: OgCard) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "68px 80px",
-          background: "#03060d",
+          background: "#0b2a20",
           backgroundImage:
-            "radial-gradient(900px 480px at 18% -10%, rgba(0,239,104,0.22), transparent 60%), radial-gradient(760px 420px at 92% 108%, rgba(35,185,255,0.16), transparent 60%)",
+            "linear-gradient(150deg, #0b2a20 0%, #0f3a2c 55%, #0f4d3a 100%)",
           fontFamily: "Helvetica, Arial, sans-serif",
         }}
       >
         {/* Eyebrow: the dot, then the section this card came from. */}
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 12, height: 12, borderRadius: 999, background: "#00ef68" }} />
+          <div style={{ width: 12, height: 12, borderRadius: 999, background: "#b6e35a" }} />
           <div
             style={{
-              color: "#9dcde4",
+              color: "#cbee7e",
               fontSize: 23,
               fontWeight: 700,
               letterSpacing: 6,
@@ -97,7 +97,7 @@ export function ogCard({ eyebrow, title, lede, foot }: OgCard) {
                 display: "flex",
                 marginTop: 24,
                 maxWidth: 940,
-                color: "#a8bec8",
+                color: "#d7e2da",
                 fontSize: 27,
                 lineHeight: 1.45,
               }}
@@ -114,13 +114,13 @@ export function ogCard({ eyebrow, title, lede, foot }: OgCard) {
               width: 120,
               height: 5,
               borderRadius: 999,
-              background: "linear-gradient(90deg, #00ef68, #23b9ff)",
+              background: "linear-gradient(90deg, #b6e35a, #c8a24a)",
             }}
           />
           <div style={{ display: "flex", color: "#ffffff", fontSize: 30, fontWeight: 800, letterSpacing: -0.8 }}>
             {BRAND_NAME}
           </div>
-          <div style={{ display: "flex", color: "#7e949f", fontSize: 24, fontWeight: 600 }}>
+          <div style={{ display: "flex", color: "#b9c9bf", fontSize: 24, fontWeight: 600 }}>
             {foot ?? host}
           </div>
         </div>

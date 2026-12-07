@@ -4,9 +4,9 @@ import { indian } from "@/data/markets";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/indian-markets";
-const title = "Indian F&O & Stock Trading Journal — Zerodha, Upstox & more | Edgecipline";
+const title = "AI Discipline Coach for Indian F&O Traders — Zerodha, Upstox | Edgecipline";
 const description =
-  "A trading journal for NSE/BSE stocks and F&O: CE/PE, strike, expiry and lot size, broker-aware screenshot extraction for Zerodha, Upstox, Angel One, Dhan, Groww and more, and rupee P&L with brokerage, STT and taxes.";
+  "An AI discipline coach for NSE/BSE stocks and F&O traders: CE/PE, strike, expiry and lot size, broker-aware screenshot extraction for Zerodha, Upstox, Angel One, Dhan, Groww and more, and rupee P&L with brokerage, STT and taxes.";
 
 export const metadata = pageMeta({ path, title, description });
 

@@ -31,9 +31,9 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "#03060d",
+          background: "#0b2a20",
           backgroundImage:
-            "radial-gradient(900px 480px at 18% -10%, rgba(0,239,104,0.22), transparent 60%), radial-gradient(760px 420px at 92% 108%, rgba(35,185,255,0.16), transparent 60%)",
+            "linear-gradient(150deg, #0b2a20 0%, #0f3a2c 55%, #0f4d3a 100%)",
           fontFamily: "Helvetica, Arial, sans-serif",
         }}
       >
@@ -44,19 +44,19 @@ export default function OpengraphImage() {
               width: 12,
               height: 12,
               borderRadius: 999,
-              background: "#00ef68",
+              background: "#b6e35a",
             }}
           />
           <div
             style={{
-              color: "#9dcde4",
+              color: "#cbee7e",
               fontSize: 24,
               fontWeight: 700,
               letterSpacing: 6,
               textTransform: "uppercase",
             }}
           >
-            AI Trading Journal
+            AI Discipline Coach
           </div>
         </div>
 
@@ -78,7 +78,7 @@ export default function OpengraphImage() {
             style={{
               display: "flex",
               marginTop: 26,
-              color: "#00ef68",
+              color: "#b6e35a",
               fontSize: 42,
               fontWeight: 700,
               letterSpacing: -1.4,
@@ -92,12 +92,12 @@ export default function OpengraphImage() {
               display: "flex",
               marginTop: 22,
               maxWidth: 940,
-              color: "#a8bec8",
+              color: "#d7e2da",
               fontSize: 27,
               lineHeight: 1.45,
             }}
           >
-            Understand your trading behaviour — built for Forex and Indian market traders.
+            Your AI discipline coach — built from your own trades, for Forex and Indian market traders.
           </div>
         </div>
 
@@ -108,10 +108,10 @@ export default function OpengraphImage() {
               width: 180,
               height: 5,
               borderRadius: 999,
-              background: "linear-gradient(90deg, #00ef68, #23b9ff)",
+              background: "linear-gradient(90deg, #b6e35a, #c8a24a)",
             }}
           />
-          <div style={{ color: "#7e949f", fontSize: 25, fontWeight: 600 }}>{host}</div>
+          <div style={{ color: "#b9c9bf", fontSize: 25, fontWeight: 600 }}>{host}</div>
         </div>
       </div>
     ),

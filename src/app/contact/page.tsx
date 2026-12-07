@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Building2, LifeBuoy, Mail, MessageCircle, Share2 } from "lucide-react";
 
 import { ContactForm } from "@/components/contact/ContactForm";
+import { CopyEmail } from "@/components/site/CopyEmail";
 import { NextPages, PageHero, Section } from "@/components/site/blocks";
 import { SiteShell } from "@/components/site/SiteShell";
 import p from "@/components/site/pages.module.css";
@@ -38,6 +39,18 @@ export default function ContactPage() {
         lede={<p>{INTRO}</p>}
         ctas={false}
         chips={["Reply in 24–48 hours", "Business days", company.country]}
+        aside={
+          <div className={p.asideCard}>
+            <p className={p.asideKicker}>Fastest way to reach us</p>
+            <CopyEmail email={CONTACT_EMAIL} />
+            <p className={p.asideNote}>{RESPONSE_TIME}</p>
+            <p className={p.asideKicker} style={{ marginTop: 8 }}>Follow along</p>
+            <ul className={p.socialPills}>
+              {socials.map((x) => <li key={x.id}><a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a></li>)}
+            </ul>
+            <p className={p.asideNote}>{company.name} · {company.note}</p>
+          </div>
+        }
       />
 
       {/* ── 02 Channels + form ─────────────────────────────────────── */}

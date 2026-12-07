@@ -1,429 +1,311 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Minus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import {
-  freePlan, hero, homeFaq, introFlow, isList, isNotList, missingQuestions, outcomes, pillars,
-  proLines, proPlans, reality, routine, tourStops, workflowNotes, workflowScreens, workflowSteps,
-  type Pillar, type Screen,
+  PLAN_QUALITY_NOTE, hero, homeFaq, introFlow, isList, isNotList, missingQuestions, outcomes, pillars,
+  plans, reality, routine, tourStops, workflowNotes, type Screen,
 } from "@/data/home";
+import type { CSSProperties } from "react";
 import { SiteShell } from "@/components/site/SiteShell";
-import { EvidenceLabel, FeatureIcon, ScreenSlot } from "@/components/site/ui";
-import s from "@/components/site/site.module.css";
 import { Assessment } from "./Assessment";
-import { BehaviourTrace, FourDimensions } from "./diagrams";
-import { HeroDevice } from "./HeroDevice";
-import { HomeOpener } from "./HomeOpener";
-import { Marquee } from "./Marquee";
 import { MistakeCalculator } from "./MistakeCalculator";
 import { ProductTour } from "./ProductTour";
+import { GapChart } from "./v2/GapChart";
+import { HeroGame } from "./v2/HeroGame";
+import { HomeLoader } from "./v2/HomeLoader";
+import { ScrollFx } from "./v2/ScrollFx";
+import h from "./v2/home.module.css";
 
-/** PRD v3 §9.9 / §12.4: the behaviours Psychology Cost tracks. No sample values. */
-const COST_TAGS = ["FOMO", "Revenge", "Fear", "Greed", "Broken rules"] as const;
+/**
+ * The homepage, "Fresh Mint" layout (owner's choice, Dec 2026). Content comes
+ * from src/data/home.ts; the hero game and the gap chart are the two
+ * interactive pieces. Every product claim follows PRD v4.0.
+ */
 
-/** Real screens the hero laptop moves through after the dashboard. */
-const HERO_CYCLE: Screen[] = [
-  pillars.find((p) => p.id === "coaching")?.screen,
-  tourStops.find((t) => t.id === "analytics")?.screen,
-  tourStops.find((t) => t.id === "dna")?.screen,
-].filter((x): x is Screen => !!x);
+/** PRD §3.1: platforms and the ten Indian brokers screenshots are read from. */
+const SOURCES = ["MT4", "MT5", "cTrader", "Zerodha", "Upstox", "Angel One", "Dhan", "Groww", "Fyers", "5paisa", "ICICI Direct", "Kotak Securities", "Paytm Money"];
 
-/** The fields every trade record holds (PRD v3 §9.4) — facts, not sample values. */
-const HERO_RECORD = [
-  ["Instrument", "From screenshot"], ["Session", "When you traded"], ["Setup", "Your saved setup"],
-  ["Entry basis", "Plan / emotion"], ["Mood", "Rated 1–5"], ["Rules followed", "Setup score %"],
-] as const;
+/** Stagger index for scroll reveals. */
+const st = (i: number) => ({ "--i": i }) as CSSProperties;
 
-function PillarBody({ pillar }: { pillar: Pillar }) {
-  switch (pillar.id) {
-    case "capture":
-      return (
-        <table className={s.ledger}>
-          <caption className={s.srOnly}>Capture features</caption>
-          <tbody>
-            {pillar.features.map(([name, text], i) => (
-              <tr key={name} data-anim="rise">
-                <th scope="row"><span className={s.ledgerNo}>{String(i + 1).padStart(2, "0")}</span>{name}</th>
-                <td>{text}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      );
-    case "process":
-      return (
-        <div className={s.specimen} data-anim="rise">
-          <p className={s.specimenHead}><span>Pre-trade checklist</span><span>Specimen</span></p>
-          <ul>
-            {pillar.features.map(([name, text]) => (
-              <li key={name}>
-                <span className={s.tick} aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
-                <div><strong>{name}</strong><span>{text}</span></div>
-              </li>
-            ))}
-          </ul>
+const pillar = (id: string) => pillars.find((p) => p.id === id)!;
+const tourScreen = (id: string) => tourStops.find((t) => t.id === id)?.screen ?? null;
+
+/** Bento tiles: pillar, size, tone and an optional real screen. */
+const TILES: { id: string; size: string; tone?: string; tag: string; screen?: Screen | null; bullets: number; from?: number }[] = [
+  { id: "psychology", size: h.s7, tone: h.tileGreen, tag: "Psychology", screen: tourScreen("psychology"), bullets: 3 },
+  { id: "coaching", size: h.s5, tone: h.tileTint, tag: "Coaching", screen: tourScreen("coach"), bullets: 0 },
+  { id: "capture", size: h.s4, tag: "Capture", bullets: 3 },
+  { id: "process", size: h.s4, tag: "Process", bullets: 3 },
+  { id: "performance", size: h.s4, tag: "Performance", bullets: 3, from: 1 },
+  { id: "discipline", size: h.s8, tone: h.tileTint, tag: "Discipline", bullets: 4 },
+];
+
+function Tile({ t, i }: { t: (typeof TILES)[number]; i: number }) {
+  const p = pillar(t.id);
+  return (
+    <article className={`${h.tile} ${t.size} ${t.tone ?? ""}`} aria-labelledby={`tile-${t.id}`} data-r="scale" style={st(i % 3)}>
+      <span className={h.tileTag}>{t.tag}</span>
+      <h3 id={`tile-${t.id}`}>{p.name}</h3>
+      <p>{p.what}</p>
+      {t.bullets > 0 && (
+        <ul>{p.features.slice(t.from ?? 0, (t.from ?? 0) + t.bullets).map(([name]) => <li key={name}>{name}</li>)}</ul>
+      )}
+      {t.screen && (
+        <div className={h.tileShot}>
+          <Image src={t.screen.src} alt={t.screen.alt} width={t.screen.width} height={t.screen.height} sizes="(max-width: 1024px) 100vw, 760px" />
         </div>
-      );
-    case "psychology":
-      return (
-        <div className={s.psyGrid}>
-          <figure className={s.costMap}>
-            <figcaption>
-              <span>Psychology Cost tracks</span>
-            </figcaption>
-            {COST_TAGS.map((label) => (
-              <div key={label} className={s.costRow}>
-                <span>{label}</span>
-                <span className={s.costNote}>P&amp;L lost on trades you tagged</span>
-              </div>
-            ))}
-            <p className={s.costFoot}>0–100 cost score and your top three leaks · unlocks at about 10 tagged trades</p>
-          </figure>
-          <ul className={s.plainList}>
-            {pillar.features.map(([name, text]) => <li key={name} data-anim="rise"><strong>{name}</strong> — {text}</li>)}
-          </ul>
-        </div>
-      );
-    case "coaching": {
-      const [hub, ...rest] = pillar.features;
-      return (
-        <div className={s.coachGrid}>
-          <div className={s.hub} data-anim="rise">
-            <p className={s.hubHead}>{hub[0]} — five questions</p>
-            <ol>
-              {hub[1].split("? ").map((q) => <li key={q}>{q.replace(/\?$/, "")}?</li>)}
-            </ol>
-          </div>
-          <ul className={s.plainList}>
-            {rest.map(([name, text]) => <li key={name} data-anim="rise"><strong>{name}</strong> — {text}</li>)}
-          </ul>
-        </div>
-      );
-    }
-    case "discipline":
-      return (
-        <div className={s.routineGrid}>
-          <ol className={s.routine}>
-            {routine.map(([time, name, text]) => (
-              <li key={name} data-anim="rise"><span className={s.routineTime}>{time}</span><strong>{name}</strong><span>{text}</span></li>
-            ))}
-          </ol>
-          <ul className={s.plainList}>
-            {pillar.features.map(([name, text]) => <li key={name} data-anim="rise"><strong>{name}</strong> — {text}</li>)}
-          </ul>
-        </div>
-      );
-    default:
-      return (
-        <ol className={s.indexGrid}>
-          {pillar.features.map(([name, text], i) => (
-            <li key={name} data-anim="rise"><span>{String(i + 1).padStart(2, "0")}</span><strong>{name}</strong><p>{text}</p></li>
-          ))}
-        </ol>
-      );
-  }
+      )}
+    </article>
+  );
 }
 
 export function HomePage() {
   return (
-    <SiteShell className="home-page" launchCta="13" before={<HomeOpener />} waitForOpener>
-        {/* ── 01 Hero ─────────────────────────────────────────────── */}
-        <section className={s.hero} id="top" aria-labelledby="hero-title">
-          <div className={s.heroTextureWrap} data-anim="hero-texture" aria-hidden="true">
-            <Image className={s.heroTexture} src="/home/hero_editorial_trace_4k.png" alt="" fill sizes="100vw" quality={60} priority />
+    <SiteShell className={h.page} launchCta="13">
+      <HomeLoader />
+      <ScrollFx />
+      {/* ── Hero: message + the 30-second discipline challenge ───────── */}
+      <section className={h.hero} id="top" aria-labelledby="hero-title" data-parallax="">
+        <div className={`${h.wrap} ${h.heroGrid}`}>
+          <div className={`${h.heroCopy} ${h.pxSlow}`}>
+            <h1 id="hero-title" className={h.h1}>
+              {/* The coined brand name opens the h1, so search and answer
+                  engines read "Edgecipline" as the page's subject. */}
+              <span className={h.eyebrow}><b>Edgecipline</b>AI Discipline Coach for Forex &amp; Indian F&amp;O traders</span>
+              {hero.title[0]} <em>{hero.title[1]}</em>
+            </h1>
+            <p className={h.lede}>{hero.wedge}</p>
+            <div className={h.ctas}>
+              <a className={h.btnP} href="#waitlist">Get launch updates <ArrowRight size={18} aria-hidden="true" /></a>
+              <a className={h.btnS} href="#how-it-works">See how it works</a>
+            </div>
+            <p className={h.soon}>Public launch coming soon · Free plan for life</p>
           </div>
-          <div className={`${s.wrap} ${s.heroTop}`}>
-            <div className={s.heroCopy}>
-              <p className={s.kicker} data-anim="hero-fade"><span className={s.pulse} aria-hidden="true" />{hero.kicker}</p>
-              <h1 id="hero-title" className={s.heroTitle} data-anim="hero-title">
-                {/* The coined brand name opens the h1, visibly, so search
-                    engines read "Edgecipline" as the page's subject. */}
-                <span className={s.heroBrand}>Edgecipline</span>
-                {hero.title[0]} <em>{hero.title[1]}</em>
-              </h1>
-              <p className={s.heroLede} data-anim="hero-fade">{hero.definition}</p>
-              <p className={s.heroWedge} data-anim="hero-fade"><span aria-hidden="true">→</span> {hero.wedge}</p>
-              <div className={s.ctaRow} data-anim="hero-fade">
-                <a className={s.btn} href="#waitlist" data-magnetic="">Get Launch Updates <ArrowRight size={18} aria-hidden="true" /></a>
-                <a className={s.btnGhost} href="#how-it-works">See how it works <ArrowDown size={18} aria-hidden="true" /></a>
-              </div>
-              <ul className={s.marketChips} aria-label="Supported markets" data-anim="hero-fade">
-                {hero.markets.map((m) => <li key={m}>{m}</li>)}
-              </ul>
-            </div>
-            <div className={s.heroDevice}>
-              <HeroDevice screen={hero.screen} cycle={HERO_CYCLE} mobileScreen={hero.mobileScreen} />
-            </div>
-          </div>
+          <div className={h.pxFast}><HeroGame /></div>
+        </div>
+      </section>
 
-          <div className={`${s.wrap} ${s.heroEvidence}`}>
-            <div className={s.heroPlate} data-anim="plate" aria-label="A trade record becoming a behaviour trace" role="group">
-              <div className={s.record}>
-                <p className={s.recordHead}><span>Trade record</span><span>Execution → context → outcome</span></p>
-                <dl>
-                  {HERO_RECORD.map(([k, v], i) => (
-                    <div key={k} style={{ "--i": i } as React.CSSProperties}><dt>{k}</dt><dd data-anim="scramble">{v}</dd></div>
-                  ))}
-                </dl>
-              </div>
-              <div className={s.trace}>
-                <p className={s.recordHead}><span>Behaviour trace</span><span>A journal becomes a pattern</span></p>
-                <BehaviourTrace />
-                <p className={s.traceFoot}>Not a signal. Evidence from your own journal.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Marquee />
-
-        {/* ── 02 Reality ──────────────────────────────────────────── */}
-        <section className={`${s.section} ${s.reality}`} id="reality" aria-labelledby="reality-title">
-          <div className={`${s.wrap} ${s.split}`}>
-            <div className={`${s.splitHead} ${s.stickyHead}`}>
-              <EvidenceLabel n="02">The reality of retail trading</EvidenceLabel>
-              <h2 id="reality-title" className={s.h2} data-anim="words">Most traders know they should journal. <em>Few manage to keep doing it.</em></h2>
-              <p className={s.margin}>Field notes, not judgement. A broken streak or a losing day is information — and information is what a journal is for.</p>
-            </div>
-            <ol className={s.notes}>
-              {reality.map((note, i) => (
-                <li key={note.title} data-anim="rise">
-                  <span className={s.noteNo}>Obs. {String(i + 1).padStart(2, "0")}</span>
-                  <h3>{note.title}</h3>
-                  <p>{note.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ── 03 Missing piece ────────────────────────────────────── */}
-        <section className={`${s.section} ${s.ink2} ${s.missing}`} id="missing-piece" aria-labelledby="missing-title" data-anim="missing">
-          <div className={s.wrap}>
-            <EvidenceLabel n="03">The missing piece</EvidenceLabel>
-            <h2 id="missing-title" className={`${s.h2} ${s.h2Wide}`}>Records rarely connect execution, psychology, setup rules and P&amp;L. <em>So the pattern stays invisible.</em></h2>
-            <div className={s.missingGrid} data-anim="missing-grid">
-              <FourDimensions />
-              <aside className={s.questions} aria-labelledby="questions-title">
-                <p id="questions-title" className={s.asideHead}>Questions a disconnected journal can’t answer</p>
-                <ol>
-                  {missingQuestions.map((q, i) => <li key={q} data-q=""><span>Q{i + 1}</span>{q}</li>)}
-                </ol>
-              </aside>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 04 Introducing ──────────────────────────────────────── */}
-        <section className={`${s.section} ${s.paper}`} id="introducing" aria-labelledby="intro-title">
-          <div className={s.wrap}>
-            <EvidenceLabel n="04">Introducing Edgecipline</EvidenceLabel>
-            <div className={s.introHead}>
-              <h2 id="intro-title" className={s.statement} data-anim="rise-title">An <em>AI Discipline Coach</em> — not a signals or prediction app.</h2>
-              <Image className={s.gif} src="/home/behaviour_trace_reveal.gif" alt="" width={360} height={203} unoptimized />
-            </div>
-            <div className={s.isGrid}>
-              <div>
-                <p className={s.isHead}>Edgecipline is</p>
-                <ul className={s.isList}>{isList.map((x) => <li key={x} data-anim="rise"><Check size={16} aria-hidden="true" />{x}</li>)}</ul>
-              </div>
-              <div>
-                <p className={s.isHead}>Edgecipline is not</p>
-                <ul className={`${s.isList} ${s.isNot}`}>
-                  {isNotList.map((x) => (
-                    <li key={x}>
-                      <Minus size={16} aria-hidden="true" />
-                      <span className={s.strikeText}>{x}<span className={s.strike} data-anim="strike" aria-hidden="true" /></span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <ol className={s.flow}>
-              {introFlow.map(([name, text], i) => (
-                <li key={name} data-anim="rise">
-                  <span className={s.flowNo}>{String(i + 1).padStart(2, "0")}</span>
-                  <strong>{name}</strong>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ── 05 Screenshot-to-journal ────────────────────────────── */}
-        <section className={`${s.section} ${s.hSection}`} id="how-it-works" aria-labelledby="workflow-title" data-anim="hpin">
-          <div className={s.wrap}>
-            <EvidenceLabel n="05">Screenshot-to-journal</EvidenceLabel>
-            <h2 id="workflow-title" className={`${s.h2} ${s.h2Wide}`}>Just screenshot your broker. <em>Review it. Save a structured trade.</em></h2>
-            <div className={s.hViewport}>
-              <div className={s.hTrack} data-anim="htrack">
-                <ol className={s.workflow}>
-                  {workflowSteps.map((step, i) => (
-                    <li key={step.title} data-step="">
-                      <span className={s.wfNo}>{String(i + 1).padStart(2, "0")}</span>
-                      <h3>{step.title}</h3>
-                      <p>{step.text}</p>
-                    </li>
-                  ))}
-                </ol>
-                <div className={s.wfScreens}>
-                  <ScreenSlot screen={workflowScreens.upload} name="Screenshot upload" ratio="19 / 7" sizes="(max-width: 900px) 100vw, 760px" />
-                  <ScreenSlot screen={workflowScreens.review} name="Review before save — extracted fields with confidence" ratio="19 / 7" sizes="(max-width: 900px) 100vw, 760px" />
-                </div>
-              </div>
-            </div>
-            <div className={s.hProgress} aria-hidden="true"><span data-anim="hbar" /></div>
-            <ul className={s.wfNotes}>
-              {workflowNotes.map((n) => <li key={n}>{n}</li>)}
+      {/* ── Where screenshots come from ──────────────────────────────── */}
+      <div className={h.strip}>
+        <div className={`${h.wrap} ${h.stripIn}`}>
+          <p>Reads screenshots from</p>
+          <div className={h.marquee}>
+            <ul className={h.logos} aria-label="Supported platforms and brokers">
+              {SOURCES.map((s) => <li key={s}>{s}</li>)}
+            </ul>
+            <ul className={h.logos} aria-hidden="true">
+              {SOURCES.map((s) => <li key={s}>{s}</li>)}
             </ul>
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* ── 06 Six pillars ──────────────────────────────────────── */}
-        <section className={`${s.section} ${s.ink2}`} id="features" aria-labelledby="pillars-title">
-          <div className={s.wrap}>
-            <EvidenceLabel n="06">Six product pillars</EvidenceLabel>
-            <h2 id="pillars-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">From one trade record to a discipline routine. <em>Six pillars, one journal.</em></h2>
-            <div className={s.pillarLayout}>
-              <nav className={s.pillarIndex} aria-label="Product pillars">
-                <ol>
-                  {pillars.map((p) => (
-                    <li key={p.id}><a href={`#pillar-${p.id}`} data-pillar-link=""><span>{p.letter}</span>{p.name}</a></li>
-                  ))}
-                </ol>
-                <Link className={s.textLink} href="/features">All features in detail <ArrowUpRight size={14} aria-hidden="true" /></Link>
-              </nav>
-              <div className={s.chapters}>
-                {pillars.map((p) => (
-                  <article key={p.id} id={`pillar-${p.id}`} className={s.chapter} aria-labelledby={`pillar-${p.id}-title`} data-anim="chapter">
-                    <header className={s.chapterHead}>
-                      <span className={s.chapterLetter} data-anim="letter" aria-hidden="true">{p.letter}</span>
-                      <div>
-                        <h3 id={`pillar-${p.id}-title`}><FeatureIcon name={p.icon} size={24} />{p.name}</h3>
-                        <p>{p.promise}</p>
-                      </div>
-                    </header>
-                    <dl className={s.triad}>
-                      <div data-anim="rise"><dt>What it does</dt><dd>{p.what}</dd></div>
-                      <div data-anim="rise"><dt>How it works</dt><dd>{p.how}</dd></div>
-                      <div data-anim="rise"><dt>Why it helps</dt><dd>{p.why}</dd></div>
-                    </dl>
-                    {p.screen && (
-                      <div className={s.chapterScreen} data-anim="parallax">
-                        <ScreenSlot screen={p.screen} name={p.name} sizes="(max-width: 1080px) 100vw, 900px" />
-                      </div>
-                    )}
-                    <PillarBody pillar={p} />
-                  </article>
-                ))}
-              </div>
-            </div>
+      {/* ── The gap: P&L without mistakes ────────────────────────────── */}
+      <section className={h.gapBand} aria-labelledby="gap-title">
+        <div className={`${h.wrap} ${h.secHead}`} data-r="">
+          <div>
+            <span className={h.pill}>P&amp;L without mistakes</span>
+            <h2 id="gap-title" className={h.h2}>See the trader you’d be <em>without the emotional trades.</em></h2>
           </div>
-        </section>
+          <p className={h.sub}>Every revenge trade, FOMO entry and broken rule leaves a gap between what you made and what your plan would have made. Your coach shows you that gap.</p>
+        </div>
+        <GapChart />
+      </section>
 
-        {/* ── 07 Assessment ───────────────────────────────────────── */}
-        <section className={s.section} id="assessment" aria-labelledby="assessment-title">
-          <div className={`${s.wrap} ${s.toolSplit}`}>
-            <div className={`${s.splitHead} ${s.stickyHead}`}>
-              <EvidenceLabel n="07">Trading psychology assessment</EvidenceLabel>
-              <h2 id="assessment-title" className={s.h2} data-anim="rise-title">Six honest questions. <em>Two minutes of reflection.</em></h2>
-              <p className={s.margin}>Look at how you respond to losses, wins, rules and review — then see which Edgecipline capabilities relate to the themes in your answers. No sign-up needed.</p>
-              <FeatureIcon name="assessment" size={40} />
-            </div>
-            <div data-anim="rise"><Assessment /></div>
+      {/* ── The problem ──────────────────────────────────────────────── */}
+      <section className={h.band} id="reality" aria-labelledby="reality-title">
+        <div className={`${h.wrap} ${h.prob}`}>
+          <div className={h.probHead} data-r="left">
+            <span className={h.pill}>The problem</span>
+            <h2 id="reality-title" className={h.h2}>Every trader has rules. <em>Few have someone holding them to it.</em></h2>
+            <p className={h.sub}>A broken streak or a losing day is information, and information is what a coach works with.</p>
           </div>
-        </section>
-
-        {/* ── 08 Product tour ─────────────────────────────────────── */}
-        <section className={`${s.section} ${s.ink2}`} id="tour" aria-labelledby="tour-title">
-          <div className={s.wrap}>
-            <EvidenceLabel n="08">Interactive product tour</EvidenceLabel>
-            <h2 id="tour-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">Walk through the app. <em>Journal to Trading DNA.</em></h2>
-            <p className={s.lead}>Real screens from the Edgecipline app, in its own light appearance.</p>
-            <div data-anim="rise"><ProductTour /></div>
-          </div>
-        </section>
-
-        {/* ── 09 Calculator ───────────────────────────────────────── */}
-        <section className={s.section} id="calculator" aria-labelledby="calc-title">
-          <div className={`${s.wrap} ${s.toolSplit}`}>
-            <div className={`${s.splitHead} ${s.stickyHead}`}>
-              <EvidenceLabel n="09">Trading mistake cost calculator</EvidenceLabel>
-              <h2 id="calc-title" className={s.h2} data-anim="rise-title">What might emotional trades be costing you? <em>Your numbers, your estimate.</em></h2>
-              <p className={s.margin}>Enter your own estimate of emotional or rule-breaking trades and their average loss. The arithmetic is simple and shown in full — nothing is predicted.</p>
-              <a className={s.textLink} href="#pillar-psychology">How Psychology Cost uses real records <ArrowRight size={14} aria-hidden="true" /></a>
-            </div>
-            <div data-anim="rise"><MistakeCalculator /></div>
-          </div>
-        </section>
-
-        {/* ── 10 Outcomes ─────────────────────────────────────────── */}
-        <section className={`${s.section} ${s.paper}`} id="outcomes" aria-labelledby="outcomes-title">
-          <div className={s.wrap}>
-            <EvidenceLabel n="10">Outcomes and value</EvidenceLabel>
-            <h2 id="outcomes-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">What Edgecipline is <em>designed to help with.</em></h2>
-            <ol className={s.outcomes}>
-              {outcomes.map(([name, text], i) => (
-                <li key={name} data-anim="rise">
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{name}</h3>
-                  <p>{text}</p>
+          <div>
+            <ol className={h.cards2}>
+              {reality.map((r, i) => (
+                <li key={r.title} className={h.card} data-r="" style={st(i)}>
+                  <span className={h.num}>{i + 1}</span>
+                  <h3>{r.title}</h3>
+                  <p>{r.body}</p>
                 </li>
               ))}
             </ol>
-            <p className={s.fine}>Educational coaching based on your own data — not financial advice. Edgecipline does not guarantee profitability, discipline or consistency.</p>
+            <div className={h.questions} data-r="">
+              <h3>Questions your coach answers from your own trades</h3>
+              <ol>{missingQuestions.map((q, i) => <li key={q}><span>Q{i + 1}</span>{q}</li>)}</ol>
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ── 11 Pricing preview ──────────────────────────────────── */}
-        <section className={s.section} id="pricing" aria-labelledby="pricing-title">
-          <div className={s.wrap}>
-            <EvidenceLabel n="11">Pricing preview</EvidenceLabel>
-            <h2 id="pricing-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">Start free. <em>Upgrade when the journal earns it.</em></h2>
-            <div className={s.priceGrid}>
-              <article className={s.plan} aria-labelledby="plan-free" data-anim="rise">
-                <p className={s.planName} id="plan-free">{freePlan.name}</p>
-                <p className={s.planPrice}>{freePlan.price}<span>{freePlan.term}</span></p>
-                <ul>{freePlan.lines.map((l) => <li key={l}><Check size={14} aria-hidden="true" />{l}</li>)}</ul>
+      {/* ── How it works ─────────────────────────────────────────────── */}
+      <section className={`${h.band} ${h.mint}`} id="how-it-works" aria-labelledby="how-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>How it works</span>
+              <h2 id="how-title" className={h.h2}>From one screenshot to <em>one clear next step.</em></h2>
+            </div>
+            <p className={h.sub}>No typing, no spreadsheets. Your coach works from the trades you already take.</p>
+          </div>
+          <ol className={h.steps}>
+            {introFlow.map(([name, text], i) => (
+              <li key={name} data-r="" style={st(i)}>
+                <div className={h.stepNum}><span>{i + 1}</span><i aria-hidden="true" /></div>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <ul className={h.notes}>{workflowNotes.map((n, i) => <li key={n} data-r="" style={st(i)}>{n}</li>)}</ul>
+        </div>
+      </section>
+
+      {/* ── What the coach does ──────────────────────────────────────── */}
+      <section className={h.band} id="features" aria-labelledby="features-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>What your coach does</span>
+              <h2 id="features-title" className={h.h2}>Six ways it keeps you <em>disciplined.</em></h2>
+            </div>
+            <p className={h.sub}>Each one works from your own trades. Nothing is a signal or a prediction.</p>
+          </div>
+          <div className={h.bento}>
+            {TILES.map((t, i) => <Tile key={t.id} t={t} i={i} />)}
+            <article className={`${h.tile} ${h.s4}`} aria-labelledby="tile-markets" data-r="scale" style={st(1)}>
+              <span className={h.tileTag}>Markets</span>
+              <h3 id="tile-markets">Forex and Indian F&amp;O</h3>
+              <p>MT4, MT5, cTrader and ten Indian brokers. Each market keeps its own journal and coaching.</p>
+              <ul><li><Link href="/forex">Forex traders</Link></li><li><Link href="/indian-markets">Indian stocks and F&amp;O</Link></li></ul>
+            </article>
+          </div>
+          <Link className={h.more} href="/features">See every feature in detail →</Link>
+        </div>
+      </section>
+
+      {/* ── Daily routine ────────────────────────────────────────────── */}
+      <section className={`${h.band} ${h.mint}`} aria-labelledby="routine-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>Your daily routine</span>
+              <h2 id="routine-title" className={h.h2}>A coach for <em>every part of the day.</em></h2>
+            </div>
+            <p className={h.sub}>Small steps you can keep, tracked for you automatically.</p>
+          </div>
+          <ol className={h.routine}>
+            {routine.map(([time, name, text], i) => (
+              <li key={name} className={h.rt} data-r="" style={st(i)}><small>{time}</small><b>{name}</b><span>{text}</span></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── Product tour (real screens) ──────────────────────────────── */}
+      <section className={h.band} id="tour" aria-labelledby="tour-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>Inside the app</span>
+              <h2 id="tour-title" className={h.h2}>Walk through <em>your coach.</em></h2>
+            </div>
+            <p className={h.sub}>Real screens from the Edgecipline app, from the journal to Trading DNA.</p>
+          </div>
+          <div className={h.toolBody} data-r="scale"><ProductTour /></div>
+        </div>
+      </section>
+
+      {/* ── Psychology assessment ────────────────────────────────────── */}
+      <section className={`${h.band} ${h.mint}`} id="assessment" aria-labelledby="assessment-title">
+        <div className={`${h.wrap} ${h.toolGrid}`}>
+          <div className={h.toolHead} data-r="left">
+            <span className={h.pill}>Free self-check</span>
+            <h2 id="assessment-title" className={h.h2}>Six honest questions. <em>Two minutes.</em></h2>
+            <p className={h.sub}>See how you respond to losses, wins, rules and review, and which Edgecipline features match your answers. No sign-up needed.</p>
+          </div>
+          <div className={h.toolBody} data-r="scale"><Assessment /></div>
+        </div>
+      </section>
+
+      {/* ── Mistake cost calculator ──────────────────────────────────── */}
+      <section className={h.band} id="calculator" aria-labelledby="calc-title">
+        <div className={`${h.wrap} ${h.toolGrid}`}>
+          <div className={h.toolHead} data-r="left">
+            <span className={h.pill}>Mistake cost calculator</span>
+            <h2 id="calc-title" className={h.h2}>What might emotional trades <em>be costing you?</em></h2>
+            <p className={h.sub}>Enter your own estimate. The arithmetic is shown in full, and nothing is predicted.</p>
+          </div>
+          <div className={h.toolBody} data-r="scale"><MistakeCalculator /></div>
+        </div>
+      </section>
+
+      {/* ── What it is, what it is not ───────────────────────────────── */}
+      <section className={`${h.band} ${h.mint}`} id="introducing" aria-labelledby="is-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>Introducing Edgecipline</span>
+              <h2 id="is-title" className={h.h2}>An AI discipline coach. <em>Not a signals app.</em></h2>
+            </div>
+            <p className={h.sub}>Educational coaching based on your own data. Edgecipline does not guarantee profitability, discipline or consistency.</p>
+          </div>
+          <div className={h.isGrid}>
+            <div className={`${h.isCard} ${h.isYes}`} data-r="" style={st(0)}><h3>Edgecipline is</h3><ul>{isList.map((x) => <li key={x}>{x}</li>)}</ul></div>
+            <div className={`${h.isCard} ${h.isNo}`} data-r="" style={st(1)}><h3>Edgecipline is not</h3><ul>{isNotList.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          </div>
+          <ol className={h.outcomes}>
+            {outcomes.map(([name, text], i) => (
+              <li key={name} className={h.card} data-r="" style={st(i)}><span className={h.num}>{i + 1}</span><h3>{name}</h3><p>{text}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── Pricing ──────────────────────────────────────────────────── */}
+      <section className={h.band} id="pricing" aria-labelledby="pricing-title">
+        <div className={h.wrap}>
+          <div className={h.secHead} data-r="">
+            <div>
+              <span className={h.pill}>Pricing</span>
+              <h2 id="pricing-title" className={h.h2}>Start free. <em>Upgrade when your coach earns it.</em></h2>
+            </div>
+            <p className={h.sub}>{PLAN_QUALITY_NOTE}</p>
+          </div>
+          <div className={h.plans}>
+            {plans.map((p, i) => (
+              <article key={p.id} className={`${h.plan} ${p.featured ? h.planPro : ""}`} aria-labelledby={`plan-${p.id}`} data-r="" style={st(i)}>
+                <p className={h.planName} id={`plan-${p.id}`}>{p.name}{p.featured && <span className={h.planBadge}>Recommended</span>}</p>
+                <p className={h.planPrice}>{p.price} <small>{p.term}</small></p>
+                <p className={h.planFor}>{p.forWho}</p>
+                <ul>{p.lines.map((l) => <li key={l}>{l}</li>)}</ul>
               </article>
-              <article className={`${s.plan} ${s.planPro}`} aria-labelledby="plan-pro" data-anim="rise">
-                <p className={s.planName} id="plan-pro">Pro</p>
-                <table className={s.terms}>
-                  <caption className={s.srOnly}>Pro plan terms</caption>
-                  <thead><tr><th scope="col">Term</th><th scope="col">Price</th><th scope="col">Works out to</th></tr></thead>
-                  <tbody>
-                    {proPlans.map((p) => (
-                      <tr key={p.term}><th scope="row">{p.term}</th><td>{p.price}</td><td>{p.perMonth}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                <ul>{proLines.map((l) => <li key={l}><Check size={14} aria-hidden="true" />{l}</li>)}</ul>
-              </article>
-            </div>
-            <p className={s.fine}>Plans become available at public launch. Prices in INR. <Link href="/pricing">See full pricing details</Link>.</p>
+            ))}
           </div>
-        </section>
+          <p className={h.fine}>Prices in INR. Plans become available at public launch. <Link href="/pricing">Compare every feature</Link>.</p>
+        </div>
+      </section>
 
-        {/* ── 12 FAQ preview ──────────────────────────────────────── */}
-        <section className={`${s.section} ${s.ink2}`} id="faq" aria-labelledby="faq-title">
-          <div className={`${s.wrap} ${s.split}`}>
-            <div className={`${s.splitHead} ${s.stickyHead}`}>
-              <EvidenceLabel n="12">FAQ</EvidenceLabel>
-              <h2 id="faq-title" className={s.h2} data-anim="rise-title">Questions, <em>answered plainly.</em></h2>
-              <p className={s.margin}>More in the <Link href="/faq">full FAQ</Link> and the <Link href="/privacy">Privacy Policy</Link>.</p>
-            </div>
-            <div className={s.faq}>
-              {homeFaq.map((item) => (
-                <details key={item.id} id={`faq-${item.id}`} data-anim="rise">
-                  <summary>{item.q}<span aria-hidden="true" /></summary>
-                  <p>{item.a}</p>
-                </details>
-              ))}
-            </div>
+      {/* ── FAQ ──────────────────────────────────────────────────────── */}
+      <section className={`${h.band} ${h.mint}`} id="faq" aria-labelledby="faq-title">
+        <div className={`${h.wrap} ${h.faq}`}>
+          <div className={h.faqHead} data-r="left">
+            <span className={h.pill}>FAQ</span>
+            <h2 id="faq-title" className={h.h2}>Questions, <em>answered plainly.</em></h2>
+            <p className={h.sub}>More in the <Link href="/faq">full FAQ</Link> and the <Link href="/privacy">Privacy Policy</Link>.</p>
           </div>
-        </section>
-
+          <div>
+            {homeFaq.map((item) => (
+              <details key={item.id} id={`faq-${item.id}`}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </SiteShell>
   );
 }

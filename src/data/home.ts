@@ -1,9 +1,11 @@
 /**
- * Homepage content — "The Trading Evidence Journal".
+ * Homepage content — "The AI Discipline Coach".
  *
- * Every product statement here is taken from PRD v3.0
- * (product-requirements-document.md) and the Pre-Launch Website Blueprint
- * v1.0. Rules that apply to anything added to this file:
+ * Every product statement here is taken from PRD v4.0
+ * (product-requirements-document.pdf, 2026-12-06) and the Pre-Launch Website
+ * Blueprint v1.0. Positioning: Edgecipline is sold as an AI discipline coach;
+ * the screenshot journal is how the coach gets its data, never the headline.
+ * Rules that apply to anything added to this file:
  *
  *   - No invented numbers, customer counts, testimonials or outcomes.
  *   - No signals, predictions, price targets or financial advice.
@@ -23,12 +25,12 @@ export type Screen ={ src: string; alt: string; width: number; height: number };
 /* ── 01 Hero ─────────────────────────────────────────────────────────────── */
 
 export const hero = {
-  kicker: "Public launch coming soon",
-  title: ["Every trade tells a story.", "Most traders never read it."],
+  kicker: "AI Discipline Coach · Public launch coming soon",
+  title: ["Your AI discipline coach.", "Built from your own trades."],
   /** PRD §1.1, verbatim. */
   definition: PRODUCT_DEFINITION,
-  /** PRD §1.3 wedge. */
-  wedge: "The trading journal that fills itself from your broker screenshots.",
+  /** PRD §1.3 promo line, coach-first. */
+  wedge: "Just screenshot your broker. Your coach reads it, logs it, and tells you what to fix next.",
   markets: ["Forex", "Indian stocks & F&O"],
   /** Real mobile screenshot; when set, a phone appears beside the 3D laptop. */
   mobileScreen: null as Screen | null,
@@ -71,10 +73,11 @@ export const missingQuestions = [
 /* ── 04 Introducing ──────────────────────────────────────────────────────── */
 
 export const isList = [
-  "A journal built from your broker screenshots",
-  "Insights calculated from your own recorded trades",
+  "A coach that learns from your own trades",
+  "What your emotions cost you, shown in money",
   "Coaching that ends in one concrete action",
-  "Locked states that say when there is not enough data yet",
+  "Fed by a broker screenshot — zero typing",
+  "Honest locked states when there is not enough data yet",
 ] as const;
 
 export const isNotList = [
@@ -85,10 +88,10 @@ export const isNotList = [
 ] as const;
 
 export const introFlow = [
-  ["Screenshot", "Upload a broker screenshot, or enter the trade manually."],
-  ["Structured journal", "Trade fields, psychology fields and setup rules in one record."],
-  ["Your own data", "Analytics, psychology and patterns from the trades you recorded."],
-  ["Next action", "Every insight ends in one specific thing to do next."],
+  ["Snap", "Screenshot your broker, or Quick log a trade in five taps."],
+  ["Your coach reads it", "Trade, psychology and setup rules become one record — no typing."],
+  ["Leaks in money", "What emotions, mistakes and broken rules cost you, from your own trades."],
+  ["One next action", "Every insight and coach answer ends in one specific thing to do next."],
 ] as const;
 
 /* ── 05 Screenshot-to-journal ────────────────────────────────────────────── */
@@ -113,8 +116,9 @@ export const workflowSteps = [
 ] as const;
 
 export const workflowNotes = [
-  "Images that are not trade screenshots are rejected without saving anything or using your free-trade quota. A failed extraction never uses quota either.",
-  "No screenshot? Manual entry records the same trade fields.",
+  "Logging a trade is never paywalled. Images that are not trade screenshots are rejected without saving anything or using an AI read.",
+  "No screenshot? Quick log records a trade in five taps — instrument, long or short, result, one emotion, and “followed my plan?”.",
+  "Indian screenshots: tickers come from NSE’s stock list, never the AI’s memory, and the stock name is shown as printed.",
   "Forex and Indian market journals are kept fully separate.",
 ] as const;
 
@@ -145,16 +149,17 @@ export const pillars: readonly Pillar[] = [
     id: "capture",
     letter: "A",
     icon: "journal",
-    name: "Capture every trade",
-    promise: "Reduce journaling friction and create structured records.",
-    what: "Turns broker screenshots — or a quick manual entry — into complete trade records with psychology attached.",
-    how: "OCR and AI extract the fields, you review and correct them, then save. Search, filter, edit, delete and restore keep the journal accurate.",
-    why: "A complete, consistent record is what every later insight depends on.",
+    name: "Feed your coach in seconds",
+    promise: "Zero typing, so your coach never runs short of data.",
+    what: "Turns a broker screenshot — or a five-tap Quick log — into a complete trade record with psychology attached.",
+    how: "OCR and AI extract the fields, you review and correct them, then save. A calm “Logged” sheet confirms it — no confetti.",
+    why: "Your coach can only coach what it can see. Effortless logging means every trade counts.",
     features: [
-      ["Screenshot-to-trade extraction", "Upload a broker screenshot; OCR and AI extract the trade."],
-      ["Multi-trade extraction", "One screenshot with several trades becomes several entries."],
+      ["Snap your trade", "The main way in: a photo of the broker screen, and the trade is filled in."],
+      ["Quick log", "A trade in five taps when there is no screenshot."],
+      ["Multi-trade extraction", "One screenshot with several trades becomes several entries, each saved when you are ready."],
       ["Review before save", "Check extracted fields and confidence, then correct details."],
-      ["Manual trade entry", "Record a trade without a screenshot."],
+      ["Smart defaults", "Remembers your last instrument, size and setup."],
       ["Complete trade fields", "Instrument, direction, size, entry, exit, SL, TP, P&L, costs, date, session, strategy, notes, risk:reward."],
       ["Psychology fields", "Entry basis, mood, confidence, emotion tags, mistake, lesson, would-retake, self-rated quality."],
       ["Journal management", "Search, filter, view, edit, delete and restore records."],
@@ -171,6 +176,8 @@ export const pillars: readonly Pillar[] = [
     why: "Execution quality becomes something you can measure rather than remember.",
     features: [
       ["Setup Builder", "Setups for each market, with Breakout, Pullback and Reversal starter templates."],
+      ["Checklist carry-over", "Rules ticked on the pre-trade checklist are already ticked when you log the trade."],
+      ["Rule-by-rule results (Pro)", "Under each rule: money made when followed, money lost when skipped."],
       ["Setup reference images", "Attach example charts so the setup is easier to recognise."],
       ["Setup scoring", "The percentage of a setup's rules followed on a trade."],
       ["Pre-trade checklist", "Review rules before entering and receive a confidence grade (A+, Moderate, Low)."],
@@ -188,7 +195,9 @@ export const pillars: readonly Pillar[] = [
     how: "A dashboard and analytics sections are calculated from your saved trades and refresh when trades change.",
     why: "You can compare choices against your own history instead of a feeling.",
     features: [
-      ["Dashboard", "Total trades, win rate, net P&L, journal streak, equity curve and quick actions."],
+      ["Home", "One next-best-action, today's three-step plan, net P&L, equity curve and one coach card."],
+      ["Insights hub", "Five plain questions answered from your trades: one focus first, then strengths, then leaks as money to keep."],
+      ["P&L without mistakes (Pro)", "“Without revenge trades you'd be +X, not −Y.” Updates with every trade."],
       ["Performance overview", "Wins, losses, profit, average trade and weekly P&L."],
       ["Instrument and strategy analysis", "Best and worst pairs or instruments, and a strategy comparison."],
       ["Session and time analysis", "Performance by trading session and time of day."],
@@ -207,6 +216,9 @@ export const pillars: readonly Pillar[] = [
     how: "Psychology fields saved on each trade feed psychology analytics, a timeline, Psychology Cost and revenge and tilt detection.",
     why: "The cost of a behaviour becomes visible in your own records.",
     features: [
+      ["Mind Score", "A 0–100 score of trading psychology only — never P&L — with six levels from Rookie Mind to Mind Master."],
+      ["AI Leak Scan (free)", "Upload last month's P&L screenshots and see what emotions cost you in money."],
+      ["Tilt Guard (Pro)", "After two losses in a row, shows what your next trade usually did the last five times."],
       ["Psychology analytics", "How mood, confidence and emotions relate to results."],
       ["Psychology timeline", "Day-by-day and week-by-week mindset view."],
       ["Psychology Cost", "Costs associated with FOMO, revenge, fear, greed and broken rules."],
@@ -231,6 +243,8 @@ export const pillars: readonly Pillar[] = [
       ["Trading DNA report", "AI report for 30, 90 or 365 days, with a quarterly comparison."],
       ["Share Trading DNA", "A shareable Trading DNA card."],
       ["AI Coach Chat", "Ask questions grounded in your recent trades, streaks, reflections, reports, analytics, psychology and DNA."],
+      ["AI Loss Debrief (Pro)", "Two lines on every losing trade: why it happened, and what to do next."],
+      ["AI Pre-market Plan (Pro)", "Each morning: what to avoid today and three rules, built from your own losses."],
     ],
   },
   {
@@ -243,13 +257,16 @@ export const pillars: readonly Pillar[] = [
     how: "Streaks, a morning focus, an evening check-in and a weekly report keep useful habits visible.",
     why: "Consistency in process is easier to build when it is measured every day.",
     features: [
-      ["Journal streak", "Log a trade or record “No Trade Today”."],
+      ["Missions", "Risk, discipline, psychology, journal and strategy missions — up to three active at once."],
+      ["Journal streak", "Log a trade, reflect, or plan a day off with “No Trade Today”."],
       ["Checklist streak", "Use the checklist on trading days."],
       ["Rule streak", "Consecutive trades at or above your setup-score threshold."],
       ["Evening reflection", "A short check-in on plan adherence, mood, confidence and one improvement."],
       ["Weekly report", "Performance breakdown, psychology read and a next-week checklist."],
       ["Morning Mentor", "A morning message that sets a focus for the day."],
-      ["Notifications and reminders", "Session, reflection, streak, weekly and mentor reminders."],
+      ["Report Card (Starter)", "A one-page image of your month in one market, ready to keep or share."],
+      ["Monthly review and Coach Letter (Elite)", "Your month against the last, what emotions cost, and one focus for next month."],
+      ["30-Day Discipline Programme (Elite)", "Four guided weeks where saved trades and reflections count by themselves."],
     ],
   },
 ];
@@ -257,9 +274,11 @@ export const pillars: readonly Pillar[] = [
 /** Pillar F's routine, as scheduled in PRD §9.10–9.14 (IST). */
 export const routine = [
   ["07:00", "Morning Mentor", "Sets the focus for the day."],
+  ["Open Home", "Pre-market Plan", "What to avoid today and three rules (Pro)."],
   ["Pre-trade", "Checklist", "Tick your setup rules; get a confidence grade."],
   ["Each trade", "Journal + rule streak", "Log it, or record “No Trade Today”."],
   ["Evening", "Reflection", "A short check-in on plan, mood and one improvement."],
+  ["08:00", "Mind Score", "Your psychology score, finalised for the day."],
   ["Weekly", "Weekly report", "Performance, psychology and a next-week checklist."],
 ] as const;
 
@@ -428,7 +447,7 @@ export const tourStops: readonly TourStop[] = [
       "Uses your recent trades, streaks, reflections, latest weekly report, analytics, psychology and DNA.",
       "Start from an insight, a trade, a reflection or a report — or ask freely.",
       "Never invents numbers and never gives signals.",
-      "Free plan: 5 questions per week. A failed answer is not counted.",
+      "Free: 5 questions a week. Starter 10, Pro 40, Elite 80 a day. A failed answer is never counted.",
     ],
     screen: { src: "/home/screens/ai-coach.webp", alt: "Edgecipline AI Coach: a list of saved coach conversations, a 5 of 5 weekly question counter, quick prompts such as Biggest leak and Biggest strength, and a message box.", width: 1900, height: 764 },
   },
@@ -450,37 +469,89 @@ export const tourStops: readonly TourStop[] = [
 /* ── 10 Outcomes ─────────────────────────────────────────────────────────── */
 
 export const outcomes = [
-  ["Less journaling friction", "A screenshot replaces most of the typing, so recording every trade is realistic."],
+  ["A coach that knows your trading", "Answers come from your own trades, never from market predictions."],
+  ["Leaks you can see in money", "What FOMO, revenge and broken rules cost you — and what you'd keep without them."],
   ["Awareness of your patterns", "See which setups, sessions and behaviours appear in your own history."],
-  ["Structured reviews", "An evening check-in and a weekly report give review a fixed shape."],
+  ["A daily discipline routine", "Pre-market Plan, evening check-in, Mind Score and missions give every day a shape."],
   ["Concrete next actions", "Insights and coach answers end in one specific thing to work on."],
 ] as const;
 
-/* ── 11 Pricing (PRD v3.0 §8.1, §8.5) ────────────────────────────────────── */
+/* ── 11 Pricing (PRD v4.0 §8.1, §8.5) ────────────────────────────────────── */
 
-export const freePlan = {
-  name: "Free",
-  price: "₹0",
-  term: "Lifetime",
-  lines: [
-    "2 Forex + 2 Indian trades, lifetime",
-    "Screenshot uploads and manual entries share the quota",
-    "5 AI Coach questions per week",
-    "Full analytics on your own trades",
-    "Weekly reports and Trading DNA",
-  ],
-} as const;
+export type Plan = {
+  id: "free" | "starter" | "pro" | "elite";
+  name: string;
+  price: string;
+  term: string;
+  forWho: string;
+  featured?: boolean;
+  lines: readonly string[];
+};
 
-export const proPlans = [
-  { term: "1 month", days: 30, price: "₹349", perMonth: "₹349 / month" },
-  { term: "3 months", days: 90, price: "₹899", perMonth: "about ₹300 / month" },
-  { term: "6 months", days: 180, price: "₹1,499", perMonth: "about ₹250 / month" },
-] as const;
+/** Four plans. Free is shown but never sold (PRD §8.5). */
+export const plans: readonly Plan[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: "₹0",
+    term: "Free for life",
+    forWho: "Trying the coach",
+    lines: [
+      "Log trades with no cap — typed, Quick log or screenshot",
+      "10 AI screenshot reads a month",
+      "5 AI Coach questions a week",
+      "Free AI Leak Scan",
+      "Analytics, Mind Score, streaks, checklist and reflections",
+    ],
+  },
+  {
+    id: "starter",
+    name: "Starter",
+    price: "₹349",
+    term: "/ 30 days",
+    forWho: "Building the habit",
+    lines: [
+      "Everything in Free",
+      "20 AI screenshot reads a day",
+      "10 AI Coach questions a day",
+      "Monthly Report Card to keep or share",
+    ],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: "₹699",
+    term: "/ 30 days",
+    forWho: "Finding and fixing leaks",
+    featured: true,
+    lines: [
+      "Everything in Starter",
+      "50 AI screenshot reads and 40 coach questions a day",
+      "P&L without mistakes and Tilt Guard",
+      "AI Loss Debrief and AI Pre-market Plan",
+      "Every emotion, mistake and rule in Psychology Cost; full Trading DNA",
+      "Rule-by-rule setup results and all 21 missions",
+    ],
+  },
+  {
+    id: "elite",
+    name: "Elite",
+    price: "₹999",
+    term: "/ 30 days",
+    forWho: "Serious, coached traders",
+    lines: [
+      "Everything in Pro",
+      "75 AI screenshot reads and 80 coach questions a day",
+      "Monthly review and Coach Letter",
+      "30-Day Discipline Programme and your own missions",
+      "Mentor Share, PDF export and 30/90/365-day DNA compare",
+      "Priority support",
+    ],
+  },
+];
 
-export const proLines = [
-  "Unlimited trades in both markets",
-  "Unlimited AI Coach questions",
-] as const;
+/** PRD §8.5: plans change scope, never quality. */
+export const PLAN_QUALITY_NOTE = "Same AI models and the same output quality on every plan — plans change scope, never quality.";
 
 /* ── 12 FAQ preview ──────────────────────────────────────────────────────── */
 
@@ -498,7 +569,7 @@ export const homeFaq = [
   {
     id: "markets",
     q: "Which markets does it support?",
-    a: "Forex and Indian markets. Indian Market mode supports stocks and options with segment, instrument type, underlying, CE/PE, strike, expiry, lot size, exchange, brokerage, STT and taxes. Each market keeps its own journal, analytics and quota.",
+    a: "Forex and Indian markets. Indian Market mode supports stocks and options with segment, instrument type, underlying, CE/PE, strike, expiry, lot size, exchange, brokerage, STT and taxes. Each market keeps its own journal, analytics and coaching.",
   },
   {
     id: "screenshot",
@@ -514,6 +585,11 @@ export const homeFaq = [
     id: "coach",
     q: "What does the AI Coach do?",
     a: "It answers questions using your own recorded trades, streaks, reflections, weekly report, analytics, psychology and Trading DNA. It never invents numbers, never gives signals, and ends with one concrete action.",
+  },
+  {
+    id: "mind",
+    q: "What is the Mind Score?",
+    a: "A 0–100 score of your trading psychology — emotional control, discipline, recovery, self-awareness and journaling. It never uses P&L. It unlocks after 3 journaled days and has six levels, from Rookie Mind to Mind Master. It is on every plan.",
   },
   {
     id: "dna",
@@ -533,7 +609,7 @@ export const homeFaq = [
   {
     id: "pricing",
     q: "Is there a free plan?",
-    a: "Yes. The Free plan includes 2 trades per market (Forex and Indian), lifetime, shared between screenshot uploads and manual entries, plus 5 AI Coach questions per week. Pro is ₹349 for 1 month, ₹899 for 3 months or ₹1,499 for 6 months.",
+    a: "Yes. Free is free for life: log as many trades as you like, with 10 AI screenshot reads a month, 5 AI Coach questions a week and a free AI Leak Scan. Paid plans are Starter (₹349), Pro (₹699) and Elite (₹999), each for 30 days.",
   },
   {
     id: "privacy",

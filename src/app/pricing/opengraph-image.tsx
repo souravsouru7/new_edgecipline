@@ -8,7 +8,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return ogCard({
     eyebrow: "Pricing",
-    title: "Start free. Upgrade when the journal earns it.",
-    lede: "Free for life · Pro ₹349 / 1 month · ₹899 / 3 months · ₹1,499 / 6 months",
+    title: "Start free. Upgrade when your coach earns it.",
+    lede: "Free for life · Starter ₹349 · Pro ₹699 · Elite ₹999 — per 30 days",
   });
 }

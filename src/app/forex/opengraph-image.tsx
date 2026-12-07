@@ -7,7 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return ogCard({
     eyebrow: "Forex",
-    title: "A Forex journal that fills itself from your broker history",
-    lede: "MT4, MT5, cTrader — sessions, pairs, setups, psychology and coaching from your own trades.",
+    title: "An AI discipline coach for Forex traders",
+    lede: "Snap your MT4, MT5 or cTrader history — your coach shows what makes and costs you money.",
   });
 }

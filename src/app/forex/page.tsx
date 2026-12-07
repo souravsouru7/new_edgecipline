@@ -4,9 +4,9 @@ import { forex } from "@/data/markets";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/forex";
-const title = "Forex Trading Journal — MT4, MT5 & cTrader Screenshots | Edgecipline";
+const title = "AI Discipline Coach for Forex Traders — MT4, MT5 & cTrader | Edgecipline";
 const description =
-  "A Forex trading journal built from your MT4, MT5 or cTrader history screenshots. Session, pair and strategy analytics, psychology cost, setups and checklists, and an AI discipline coach — from your own trades.";
+  "An AI discipline coach for Forex traders, fed by your MT4, MT5 or cTrader history screenshots. Session, pair and strategy analytics, psychology cost, Mind Score, setups and checklists — coaching from your own trades.";
 
 export const metadata = pageMeta({ path, title, description });
 

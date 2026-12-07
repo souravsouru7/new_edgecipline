@@ -68,7 +68,7 @@ export function MarketPage({ market, graph }: { market: MarketData; graph: strin
         links={[
           [market.other.name, "The other market", market.other.href],
           ["Features", "Every capability", "/features"],
-          ["Pricing", "Free and Pro", "/pricing"],
+          ["Pricing", "Free, Starter, Pro and Elite", "/pricing"],
         ]}
       />
     </SiteShell>

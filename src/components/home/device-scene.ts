@@ -86,7 +86,7 @@ function matcapTexture(bin: Bin, base: [string, string, string], rim: string, sp
   // Brand-green rim from below-right.
   const r = g.createRadialGradient(S * 0.72, S * 0.86, S * 0.05, S * 0.72, S * 0.86, S * 0.42);
   r.addColorStop(0, rim);
-  r.addColorStop(1, "rgba(22,199,132,0)");
+  r.addColorStop(1, "rgba(47,138,69,0)");
   g.fillStyle = r;
   g.fillRect(0, 0, S, S);
   // Specular key highlight.
@@ -260,10 +260,10 @@ export async function createDeviceScene(opts: Options) {
   const device = new THREE.Group();
   scene.add(device);
 
-  const aluMatcap = matcapTexture(bin, ["#8d989f", "#3a434a", "#0c1014"], "rgba(22,199,132,0.55)", 0.85);
+  const aluMatcap = matcapTexture(bin, ["#8d989f", "#3a434a", "#0c1014"], "rgba(47,138,69,0.55)", 0.85);
   const aluminium = bin.add(new THREE.MeshMatcapMaterial({ matcap: aluMatcap }));
   const bezelMat = bin.add(
-    new THREE.MeshMatcapMaterial({ matcap: matcapTexture(bin, ["#2a3036", "#0b0e11", "#030405"], "rgba(22,199,132,0.25)", 0.6) }),
+    new THREE.MeshMatcapMaterial({ matcap: matcapTexture(bin, ["#2a3036", "#0b0e11", "#030405"], "rgba(47,138,69,0.25)", 0.6) }),
   );
 
   const base = new THREE.Mesh(bin.add(new RoundedBoxGeometry(W, BASE_H, D, 4, 0.05)), aluminium);
@@ -274,7 +274,7 @@ export async function createDeviceScene(opts: Options) {
     bin.add(new THREE.PlaneGeometry(W * 0.96, D * 0.94)),
     bin.add(
       new THREE.MeshMatcapMaterial({
-        matcap: matcapTexture(bin, ["#ffffff", "#c9d1d6", "#7d878e"], "rgba(22,199,132,0.35)", 0.4),
+        matcap: matcapTexture(bin, ["#ffffff", "#c9d1d6", "#7d878e"], "rgba(47,138,69,0.35)", 0.4),
         map: deckTexture(bin),
       }),
     ),
@@ -385,7 +385,7 @@ export async function createDeviceScene(opts: Options) {
   /* ── Ground: contact shadow + green floor glow ──────────────────────── */
   const shadow = new THREE.Mesh(
     bin.add(new THREE.PlaneGeometry(W * 1.6, D * 1.9)),
-    bin.add(new THREE.MeshBasicMaterial({ map: radialTexture(bin, "rgba(0,0,0,0.75)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false })),
+    bin.add(new THREE.MeshBasicMaterial({ map: radialTexture(bin, "rgba(10,61,46,0.35)", "rgba(10,61,46,0)"), transparent: true, depthWrite: false })),
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.001;
@@ -394,7 +394,7 @@ export async function createDeviceScene(opts: Options) {
     bin.add(new THREE.PlaneGeometry(W * 1.9, W * 1.3)),
     bin.add(
       new THREE.MeshBasicMaterial({
-        map: radialTexture(bin, "rgba(22,199,132,0.4)", "rgba(22,199,132,0)"),
+        map: radialTexture(bin, "rgba(143,209,79,0.38)", "rgba(47,138,69,0)"),
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,

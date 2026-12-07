@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { preload } from "react-dom";
 
 import { HomePage } from "@/components/home/HomePage";
 import {
   BRAND_ID,
+  CONTENT_UPDATED,
   BRAND_NAME,
   ORGANIZATION_ID,
   SITE_DESCRIPTION,
@@ -14,7 +14,7 @@ import {
   jsonLd,
 } from "@/data/brand";
 import { features } from "@/data/features";
-import { homeFaq, workflowSteps } from "@/data/home";
+import { homeFaq, introFlow } from "@/data/home";
 
 export const metadata: Metadata = {
   // The home page is the one title that should not take the "| Edgecipline"
@@ -47,6 +47,7 @@ const homeGraph = {
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": ORGANIZATION_ID },
       mentions: [{ "@id": BRAND_ID }, { "@id": SOFTWARE_ID }],
+      dateModified: CONTENT_UPDATED,
       inLanguage: "en-IN",
       primaryImageOfPage: {
         "@type": "ImageObject",
@@ -93,13 +94,13 @@ const homeGraph = {
       "@type": "HowTo",
       "@id": `${absoluteUrl("/")}#how-it-works`,
       name: `How ${BRAND_NAME} works`,
-      description: "Upload a broker screenshot, review the extracted fields, and save a structured trade.",
+      description: "Screenshot your broker or Quick log a trade; your AI discipline coach logs it, shows what emotions cost you in money, and gives you one next action.",
       inLanguage: "en-IN",
-      step: workflowSteps.map((item, index) => ({
+      step: introFlow.map(([name, text], index) => ({
         "@type": "HowToStep",
         position: index + 1,
-        name: item.title,
-        text: item.text,
+        name,
+        text,
         url: `${absoluteUrl("/")}#how-it-works`,
       })),
     },
@@ -121,12 +122,6 @@ const homeGraph = {
 };
 
 export default function Home() {
-  // The hero laptop's first screen texture — fetch it with the HTML.
-  preload("/home/screens/dashboard.webp", { as: "image", fetchPriority: "high" });
-  // The screens the laptop cycles through are decoded under the loader too.
-  for (const src of ["/home/screens/intelligence-hub.webp", "/home/screens/analytics.webp", "/home/screens/trading-dna.webp"]) {
-    preload(src, { as: "image" });
-  }
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeGraph) }} />

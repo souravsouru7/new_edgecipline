@@ -1,19 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
 
 import { NextPages, PageHero, Section } from "@/components/site/blocks";
+import { PlanCards } from "@/components/site/PlanCards";
+import { PlanPicker } from "@/components/site/PlanPicker";
 import { SiteShell } from "@/components/site/SiteShell";
 import { EvidenceLabel } from "@/components/site/ui";
 import p from "@/components/site/pages.module.css";
 import s from "@/components/site/site.module.css";
 import { absoluteUrl, jsonLd } from "@/data/brand";
-import { PRICING_FOOTNOTE, billing, compareRows, freePlan, lifecycle, pricingFaqs, proLines, proPlans } from "@/data/pricing";
+import { PLAN_QUALITY_NOTE, PRICING_FOOTNOTE, billing, compareRows, lifecycle, pricingFaqs } from "@/data/pricing";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/pricing";
-const title = "Pricing — Free Plan and Pro from ₹349 | Edgecipline";
+const title = "Pricing — AI Discipline Coach: Free, Starter, Pro, Elite | Edgecipline";
 const description =
-  "Edgecipline pricing: a Free plan for life (2 Forex + 2 Indian trades, 5 AI Coach questions a week) and Pro at ₹349 for 1 month, ₹899 for 3 months or ₹1,499 for 6 months. Plans become available at public launch.";
+  "Edgecipline pricing: Free for life (no cap on logging, 10 AI screenshot reads a month, 5 AI Coach questions a week, a free Leak Scan), Starter ₹349, Pro ₹699 and Elite ₹999 for 30 days. Plans become available at public launch.";
 
 export const metadata = pageMeta({ path, title, description });
 
@@ -38,59 +39,36 @@ export default function PricingPage() {
 
       <PageHero
         label="Pricing"
-        title={["Start free.", "Upgrade when the journal earns it."]}
+        title={["Start free.", "Upgrade when your coach earns it."]}
         lede={
           <p>
-            The Free plan is free for life — no trial clock. Pro removes the trade limit and the weekly coach quota. Every plan includes the full analytics on your own trades.
+            Free is free for life, and logging a trade is never paywalled. Starter, Pro and Elite add more coaching — more AI reads and questions, deeper leak reports and a monthly review. {PLAN_QUALITY_NOTE}
           </p>
         }
         secondary={["Compare plans", "#compare"]}
         chips={["Prices in INR", "Plans available at public launch"]}
+        aside={<PlanPicker />}
       />
 
       {/* ── 02 Plans ───────────────────────────────────────────────── */}
       <section className={`${s.section} ${s.ink2}`} id="plans" aria-labelledby="plans-title">
         <div className={s.wrap}>
           <EvidenceLabel n="02">Plans</EvidenceLabel>
-          <h2 id="plans-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">Two plans. <em>No hidden tiers.</em></h2>
-          <div className={s.priceGrid}>
-            <article className={s.plan} aria-labelledby="plan-free" data-anim="rise">
-              <p className={s.planName} id="plan-free">{freePlan.name}</p>
-              <p className={s.planPrice}>{freePlan.price}<span>{freePlan.term}</span></p>
-              <ul>{freePlan.lines.map((l) => <li key={l}><Check size={14} aria-hidden="true" />{l}</li>)}</ul>
-            </article>
-            <article className={`${s.plan} ${s.planPro}`} aria-labelledby="plan-pro" data-anim="rise">
-              <p className={s.planName} id="plan-pro">Pro</p>
-              <table className={s.terms}>
-                <caption className={s.srOnly}>Pro plan terms</caption>
-                <thead><tr><th scope="col">Term</th><th scope="col">Price</th><th scope="col">Works out to</th></tr></thead>
-                <tbody>
-                  {proPlans.map((pl) => (
-                    <tr key={pl.term}><th scope="row">{pl.term} <span style={{ color: "var(--muted)", fontSize: 12 }}>· {pl.days} days</span></th><td>{pl.price}</td><td>{pl.perMonth}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-              <ul>
-                {proLines.map((l) => <li key={l}><Check size={14} aria-hidden="true" />{l}</li>)}
-                <li><Check size={14} aria-hidden="true" />Pro-only missions</li>
-                <li><Check size={14} aria-hidden="true" />Everything in Free</li>
-              </ul>
-              <a className={s.btn} href="#waitlist" style={{ marginTop: 20, width: "100%" }}>Get notified at launch <ArrowRight size={16} aria-hidden="true" /></a>
-            </article>
-          </div>
+          <h2 id="plans-title" className={`${s.h2} ${s.h2Wide}`} data-anim="rise-title">Four plans. <em>One coach, more depth.</em></h2>
+          <PlanCards cta />
           <p className={s.fine}>{PRICING_FOOTNOTE}</p>
         </div>
       </section>
 
       {/* ── 03 Compare ─────────────────────────────────────────────── */}
-      <Section id="compare" n="03" label="Free vs Pro" title={["What each plan includes,", "line by line."]}>
+      <Section id="compare" n="03" label="Compare all features" title={["What each plan includes,", "line by line."]}>
         <div className={p.tableWrap}>
-          <table className={p.table}>
-            <caption className={s.srOnly}>Free and Pro compared</caption>
-            <thead><tr><th scope="col">Capability</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+          <table className={`${p.table} ${p.tablePlans}`}>
+            <caption className={s.srOnly}>Free, Starter, Pro and Elite compared</caption>
+            <thead><tr><th scope="col">Capability</th><th scope="col">Free</th><th scope="col">Starter</th><th scope="col">Pro</th><th scope="col">Elite</th></tr></thead>
             <tbody>
-              {compareRows.map(([k, free, pro]) => (
-                <tr key={k}><th scope="row">{k}</th><td>{free}</td><td style={{ color: "var(--text)" }}>{pro}</td></tr>
+              {compareRows.map(([k, free, starter, pro, elite]) => (
+                <tr key={k}><th scope="row">{k}</th><td>{free}</td><td>{starter}</td><td style={{ color: "var(--text)" }}>{pro}</td><td>{elite}</td></tr>
               ))}
             </tbody>
           </table>
@@ -99,7 +77,7 @@ export default function PricingPage() {
       </Section>
 
       {/* ── 04 Billing ─────────────────────────────────────────────── */}
-      <Section id="billing" n="04" tone="paper" label="Billing and subscriptions" title={["Pay where you use it.", "One Pro status everywhere."]}>
+      <Section id="billing" n="04" tone="paper" label="Billing and subscriptions" title={["Pay where you use it.", "One plan everywhere."]}>
         <ol className={s.outcomes}>
           {billing.map((b, i) => (
             <li key={b.where} data-anim="rise">
@@ -111,7 +89,7 @@ export default function PricingPage() {
           <li data-anim="rise">
             <span>04 · Your data</span>
             <h3>Always yours</h3>
-            <p>Upgrading or letting Pro end never deletes a trade.</p>
+            <p>Upgrading, downgrading or letting a plan end never deletes a trade.</p>
           </li>
         </ol>
         <ul className={p.stepPoints} style={{ marginTop: 40 }}>
@@ -141,7 +119,7 @@ export default function PricingPage() {
 
       <NextPages
         links={[
-          ["Features", "What Pro unlocks more of", "/features"],
+          ["Features", "What each plan unlocks", "/features"],
           ["FAQ", "Everything else", "/faq"],
           ["Contact", "Talk to the team", "/contact"],
         ]}

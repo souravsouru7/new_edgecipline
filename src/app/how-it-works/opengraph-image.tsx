@@ -8,6 +8,6 @@ export default function Image() {
   return ogCard({
     eyebrow: "How it works",
     title: "From one screenshot to next week’s plan",
-    lede: "Capture, review, save, analyse, coach, improve.",
+    lede: "Snap, review, see your leaks, ask your coach, improve.",
   });
 }

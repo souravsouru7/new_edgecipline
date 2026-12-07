@@ -201,7 +201,7 @@ The Edgecipline name and logo are trademarks of Edgecipline Private Limited. You
 
 ## 7. Subscriptions & Refunds
 
-A free account is limited to two saved trades per market (Forex and Indian), shared between screenshot uploads and manual entries, and five AI Coach questions per week. Paid plans, prices, billing periods, and included features are shown on the Pricing page and during checkout. Payments are processed through Razorpay on the web, Google Play Billing on Android, and Apple In-App Purchase on iOS; store subscriptions are managed and cancelled through Google Play or your Apple ID settings.
+A free account can log trades without a cap, and includes ten AI screenshot reads per month and five AI Coach questions per week. Paid plans (Starter, Pro and Elite) raise these limits and add features. Paid plans, prices, billing periods, and included features are shown on the Pricing page and during checkout. Payments are processed through Razorpay on the web, Google Play Billing on Android, and Apple In-App Purchase on iOS; store subscriptions are managed and cancelled through Google Play or your Apple ID settings.
 
 For current cancellation and refund terms, review the information shown during checkout or contact support@edgecipline.com before subscribing.
 

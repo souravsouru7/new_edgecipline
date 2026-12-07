@@ -6,13 +6,13 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { EvidenceLabel } from "@/components/site/ui";
 import p from "@/components/site/pages.module.css";
 import s from "@/components/site/site.module.css";
-import { INTRO, MISSION, PROBLEM, VISION, audience, founders, launchStatus, principles, voice } from "@/data/about";
+import { INTRO, MISSION, PROBLEM, VISION, audience, factSheet, founders, launchStatus, principles, voice } from "@/data/about";
 import { BRAND_ETYMOLOGY, FOUNDING_YEAR, HEADQUARTERS_DISPLAY, LEGAL_NAME, ORGANIZATION_ID, PRODUCT_DEFINITION, jsonLd } from "@/data/brand";
 import { isList, isNotList, missingQuestions } from "@/data/home";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/about";
-const title = "About — Why We Built This Trading Journal | Edgecipline";
+const title = "About — Why We Built an AI Discipline Coach | Edgecipline";
 const description =
   "Why Edgecipline exists: an AI discipline coach for retail traders, built by Edgecipline Private Limited. The problem it solves, our mission and vision, who it is for, and the product principles we hold to.";
 
@@ -33,6 +33,27 @@ export default function AboutPage() {
         lede={<><p>{INTRO}</p><p style={{ marginTop: 12, opacity: .8 }}>{PRODUCT_DEFINITION}</p></>}
         secondary={["How it works", "/how-it-works"]}
         chips={[LEGAL_NAME, HEADQUARTERS_DISPLAY, `Founded ${FOUNDING_YEAR}`]}
+        aside={
+          <div className={p.aboutStack}>
+            <div className={p.missionCard}>
+              <span>Our mission</span>
+              <p>{MISSION}</p>
+            </div>
+            <div className={p.aboutRow}>
+              <div className={p.visionCard}><span>Vision</span><p>{VISION}</p></div>
+              <div className={p.nameCard} aria-label="How the name is made">
+                <span>The name</span>
+                <p><b>Edge</b> + <b>discipline</b></p>
+                <strong>Edgecipline</strong>
+              </div>
+            </div>
+            <ul className={p.factRow}>
+              <li><strong>{FOUNDING_YEAR}</strong>Founded</li>
+              <li><strong>2</strong>Markets: Forex + Indian F&amp;O</li>
+              <li><strong>0</strong>Signals, ever</li>
+            </ul>
+          </div>
+        }
       />
 
       {/* ── 02 Why it exists ───────────────────────────────────────── */}
@@ -42,7 +63,7 @@ export default function AboutPage() {
         tone="ink2"
         layout="split"
         label="Why it exists"
-        title={["Traders know they should journal.", "Few can keep it up."]}
+        title={["Traders know their rules.", "Few have a coach holding them to it."]}
         lead={<>{PROBLEM.map((t) => <p key={t} style={{ marginBottom: 8 }}>{t}</p>)}</>}
       >
         <p className={s.asideHead}>So the questions that matter go unanswered</p>
@@ -127,6 +148,22 @@ export default function AboutPage() {
           <strong>{launchStatus.eyebrow}.</strong> {launchStatus.body}
         </p>
         <p className={s.fine}>Questions? <Link href="/contact">Contact us</Link>.</p>
+      </Section>
+
+      {/* ── Fact sheet: one quotable summary for people, search and AI ── */}
+      <Section
+        id="facts"
+        n="08"
+        tone="ink2"
+        label="Edgecipline at a glance"
+        title={["Edgecipline,", "in fifteen facts."]}
+        lead={<p>The short version, in one place. Every line is documented elsewhere on this site.</p>}
+      >
+        <dl className={p.factTable}>
+          {factSheet.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
       </Section>
 
       <NextPages

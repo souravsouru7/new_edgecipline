@@ -1,6 +1,6 @@
 /**
  * /forex and /indian-markets — Blueprint §7 "Forex" and "Indian Markets".
- * Facts from PRD v3.0 §3.1 (supported platforms and brokers), §9.3 (market
+ * Facts from PRD v4.0 §3.1 (supported platforms and brokers), §9.3 (market
  * modes and Indian fields), §9.4 (trade fields) and §9.11 (Indian
  * intelligence). Record cards list the fields the app records — no sample
  * values, so every statement on these pages is a genuine product fact.
@@ -28,7 +28,7 @@ export const forex: MarketData = {
   name: "Forex",
   hero: {
     label: "Forex",
-    title: ["A Forex journal that fills itself", "from your broker history."],
+    title: ["An AI discipline coach", "for Forex traders."],
     lede: "Screenshot your MT4, MT5 or cTrader history — or any broker that shows trade history — and Edgecipline extracts the trade. Then it connects every trade to your session, setup, risk and mindset, so you can see what actually drives your results.",
     chips: ["MT4", "MT5", "cTrader", "Any broker history screenshot"],
   },
@@ -100,7 +100,7 @@ export const indian: MarketData = {
   name: "Indian Markets",
   hero: {
     label: "Indian Markets",
-    title: ["Indian stocks and F&O,", "journaled the way you trade them."],
+    title: ["An AI discipline coach", "for Indian stocks and F&O."],
     lede: "A dedicated Indian Market mode for NSE and BSE stocks and options — with CE/PE, strike, expiry and lot size, broker-aware screenshot extraction for ten Indian brokers, and rupee P&L that shows brokerage, STT and taxes.",
     chips: ["NSE", "BSE", "F&O", "CE / PE", "₹ P&L with charges"],
   },
@@ -122,7 +122,7 @@ export const indian: MarketData = {
   },
   sources: {
     title: ["Broker-aware extraction", "for Indian brokers."],
-    lead: "In Indian Market mode, you choose your broker before uploading, so extraction reads that broker's screenshot layout. One screenshot with several trades becomes several entries.",
+    lead: "In Indian Market mode, you choose your broker before uploading, so extraction reads that broker's screenshot layout. Tickers come from NSE's stock list — never the AI's memory — and the stock name is shown as printed. One screenshot with several trades becomes several entries.",
     items: ["Zerodha", "Upstox", "Angel One", "Dhan", "Groww", "Fyers", "5paisa", "ICICI Direct", "Kotak Securities", "Paytm Money"],
     note: "Edgecipline reads screenshots you upload. It does not connect to or sync with your broker or demat account.",
   },
@@ -164,13 +164,13 @@ export const indian: MarketData = {
       ["AI Coach", "Ranked insights and chat, grounded in your Indian trades."],
     ],
   },
-  other: { name: "Forex", href: "/forex", note: "Trade Forex too? Forex has its own journal, analytics and quota." },
+  other: { name: "Forex", href: "/forex", note: "Trade Forex too? Forex has its own journal, analytics and coaching." },
 };
 
 /** PRD §9.3: what keeping markets separate means. */
 export const separation = [
   ["Separate journals", "Forex and Indian trades never mix."],
   ["Separate analytics", "Each market's analytics and intelligence use only its own trades."],
-  ["Separate quota", "The Free plan gives 2 trades per market — 2 Forex and 2 Indian."],
+  ["Separate coaching", "Missions, Pre-market Plan and Today's plan run per market — Indian wording uses the 09:15 open and 15:30 close."],
   ["One switch", "Change market from the header or drawer at any time."],
 ] as const;

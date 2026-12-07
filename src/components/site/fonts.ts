@@ -1,41 +1,24 @@
-import { Bricolage_Grotesque, Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
 /**
- * Site type — the "Editorial" direction approved by the owner:
+ * Site type — "Fresh Mint" direction chosen by the owner (Dec 2026):
  *
- *   Bricolage Grotesque  display headlines (variable, optical sizing)
- *   Instrument Serif     italic accent words inside headlines
- *   Plus Jakarta Sans    body / interface (PRD v3 §1.5 brand UI font)
- *   JetBrains Mono       trade data, labels, numbers (PRD v3 §1.5)
+ *   Plus Jakarta Sans  headings
+ *   Inter              body, interface, numbers (tabular figures)
  *
- * Exposed as CSS variables on <html> (app/layout.tsx) for every route and the
- * top-level waitlist dialog.
+ * Exposed as CSS variables on <html> (app/layout.tsx). The variable names are
+ * kept from the earlier type set so the stylesheets did not have to change.
  */
-export const bricolage = Bricolage_Grotesque({
+export const jakarta = Plus_Jakarta_Sans({
   variable: "--home-font-display",
   subsets: ["latin"],
-  axes: ["opsz"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
-export const instrument = Instrument_Serif({
-  variable: "--home-font-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  display: "swap",
-});
-
-export const jakarta = Plus_Jakarta_Sans({
+export const inter = Inter({
   variable: "--home-font-ui",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-export const jetbrains = JetBrains_Mono({
-  variable: "--home-font-data",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });

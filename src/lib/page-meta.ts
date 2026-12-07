@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BRAND_NAME, OG_LOCALE, TWITTER_DEFAULTS, WEBSITE_ID, absoluteUrl } from "@/data/brand";
+import { BRAND_NAME, CONTENT_UPDATED, OG_LOCALE, ORGANIZATION_ID, TWITTER_DEFAULTS, WEBSITE_ID, absoluteUrl } from "@/data/brand";
 
 /**
  * Per-page metadata in one call: unique title/description, canonical, Open
@@ -48,6 +48,8 @@ export function pageGraph({
         name: title,
         description,
         isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORGANIZATION_ID },
+        dateModified: CONTENT_UPDATED,
         inLanguage: "en-IN",
       },
       {

@@ -9,7 +9,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return ogCard({
     eyebrow: "Features",
-    title: "Every feature, explained plainly",
-    lede: "Screenshot-to-journal, setups and checklists, performance and psychology analytics, AI Coach, Trading DNA, missions and streaks.",
+    title: "Every feature of your AI discipline coach",
+    lede: "AI Coach, Loss Debrief, Pre-market Plan, Mind Score, Leak Scan, Tilt Guard, Trading DNA, missions and streaks.",
   });
 }

@@ -39,7 +39,7 @@ export default function GlobalError({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* The default 500 document follows the OS colour scheme; the site is
             dark, so say so here rather than flashing white. */}
-        <meta name="color-scheme" content="dark" />
+        <meta name="color-scheme" content="light" />
       </head>
       <body
         style={{
@@ -48,8 +48,8 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           padding: "32px",
-          background: "#070b0f",
-          color: "#f5f7f8",
+          background: "#ffffff",
+          color: "#0e2a20",
           fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
           lineHeight: 1.6,
         }}
@@ -62,7 +62,7 @@ export default function GlobalError({
               fontSize: ".8rem",
               letterSpacing: ".14em",
               textTransform: "uppercase",
-              color: "#16c784",
+              color: "#1f7a45",
             }}
           >
             Edgecipline
@@ -79,7 +79,7 @@ export default function GlobalError({
             Something went wrong.
           </h1>
 
-          <p style={{ margin: "16px 0 0", color: "#a4adb5" }}>
+          <p style={{ margin: "16px 0 0", color: "#4f6158" }}>
             The site failed to load rather than the page you asked for. Trying again is worth a
             shot; if it keeps happening, the address below reaches a person.
           </p>
@@ -100,8 +100,8 @@ export default function GlobalError({
                 padding: "13px 22px",
                 border: "1px solid transparent",
                 borderRadius: "999px",
-                background: "#16c784",
-                color: "#04150d",
+                background: "#1f7a45",
+                color: "#ffffff",
                 font: "inherit",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -118,9 +118,9 @@ export default function GlobalError({
               href="/"
               style={{
                 padding: "13px 22px",
-                border: "1px solid rgba(164, 173, 181, .3)",
+                border: "1px solid rgba(14, 42, 32, .22)",
                 borderRadius: "999px",
-                color: "#f5f7f8",
+                color: "#0e2a20",
                 textDecoration: "none",
                 fontWeight: 600,
               }}
@@ -129,8 +129,8 @@ export default function GlobalError({
             </a>
           </div>
 
-          <p style={{ marginTop: "28px", fontSize: ".9rem", color: "#a4adb5" }}>
-            <a href="mailto:support@edgecipline.com" style={{ color: "#16c784" }}>
+          <p style={{ marginTop: "28px", fontSize: ".9rem", color: "#4f6158" }}>
+            <a href="mailto:support@edgecipline.com" style={{ color: "#1f7a45" }}>
               support@edgecipline.com
             </a>
             {digest ? (

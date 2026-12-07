@@ -1,7 +1,8 @@
 /**
  * /features content — Blueprint §4 "Complete current feature inventory",
- * organised into the six product pillars, with every fact taken from PRD v3.0
- * §9. Each feature answers the Blueprint's four questions: what it does, how
+ * organised into the six product pillars, with every fact taken from PRD v4.0
+ * §9 (incl. §9.19 paid plan features). Positioning: the AI discipline coach
+ * leads; capture is how the coach is fed. Each feature answers the Blueprint's four questions: what it does, how
  * it works, the problem it addresses and how it helps the trader.
  *
  * Claim rules (Blueprint §8): no signals or predictions, no guaranteed
@@ -41,9 +42,9 @@ export const featurePillars: readonly FeaturePillar[] = [
     id: "capture",
     letter: "A",
     icon: "journal",
-    name: "Capture every trade",
-    promise: "Reduce journaling friction and create structured records.",
-    what: "Turns broker screenshots — or a quick manual entry — into complete trade records with psychology attached.",
+    name: "Feed your coach in seconds",
+    promise: "Zero typing, so your coach never runs short of data.",
+    what: "Turns a broker screenshot — or a five-tap Quick log — into a complete trade record with psychology attached.",
     how: "OCR and AI extract the fields, you review and correct them, then save.",
     why: "Every later insight depends on a complete, consistent record.",
     features: [
@@ -68,9 +69,25 @@ export const featurePillars: readonly FeaturePillar[] = [
         id: "review-before-save",
         name: "Review before save",
         what: "Every extracted field is shown to you, with a confidence score, before anything is saved.",
-        how: "Correct any field you need to, then save. Images that are not trade screenshots are rejected without saving anything or using your quota, and a failed extraction never uses quota either.",
+        how: "Correct any field you need to, then save. Images that are not trade screenshots are rejected without saving anything or using an AI read, and a failed extraction never uses one either.",
         problem: "Automatic extraction is only useful if you can trust the record it produces.",
         benefit: "You stay in control of record accuracy — the journal holds what you confirmed.",
+      },
+      {
+        id: "quick-log",
+        name: "Quick log",
+        what: "A trade in five taps: instrument, long or short, result (money or R), one emotion, and “followed my plan?”.",
+        how: "Opened from the + sheet when there is no screenshot. Smart defaults remember your last instrument, size and setup, and checklist ticks carry straight into the log.",
+        problem: "Even a short form feels like work straight after a losing trade.",
+        benefit: "Your coach still gets the trade and the emotion behind it, in seconds.",
+      },
+      {
+        id: "logged-sheet",
+        name: "Calm “Logged” sheet",
+        what: "After every save: a check, a haptic and one line — no confetti.",
+        how: "On a losing trade, Pro and Elite also see the AI Loss Debrief here.",
+        problem: "Loud celebrations reward trading, not discipline.",
+        benefit: "Logging stays calm and quick, so it becomes a habit.",
       },
       {
         id: "manual-entry",
@@ -151,6 +168,14 @@ export const featurePillars: readonly FeaturePillar[] = [
         benefit: "Encourages preparation before execution.",
       },
       {
+        id: "rule-results",
+        name: "Rule-by-rule setup results (Pro)",
+        what: "Under each setup rule: the money made when it was followed and lost when it was skipped.",
+        how: "Last 90 days, shown once a setup has 5 trades. Renaming a setup or rewording a rule starts it from zero.",
+        problem: "Traders rarely know which of their rules actually pay.",
+        benefit: "You can see, in money, which rules are worth keeping.",
+      },
+      {
         id: "psychology-checklist",
         name: "Psychology checklist",
         what: "A flowchart and problem grid for Impulse, Fear, Revenge, Overconfidence, Overtrading and Loss Aversion.",
@@ -186,6 +211,14 @@ export const featurePillars: readonly FeaturePillar[] = [
         problem: "Without a summary, the journal is just a list.",
         benefit: "Provides a high-level view of your trading activity in one place.",
         screen: SCREENS.dashboard,
+      },
+      {
+        id: "pnl-without-mistakes",
+        name: "P&L without mistakes (Pro)",
+        what: "Your P&L as it would be without trades driven by costly emotions or mistakes.",
+        how: "“Without revenge trades you'd be +X, not −Y.” Updates with every trade you save.",
+        problem: "The cost of a mistake is easy to shrug off when it is spread across many trades.",
+        benefit: "Shows the money you would keep by fixing one behaviour.",
       },
       {
         id: "performance-overview",
@@ -248,6 +281,30 @@ export const featurePillars: readonly FeaturePillar[] = [
     how: "Psychology fields on each trade feed analytics, a timeline, Psychology Cost and tilt detection.",
     why: "The cost of a behaviour becomes visible in your own records.",
     features: [
+      {
+        id: "mind-score",
+        name: "Mind Score",
+        what: "A 0–100 score of your trading psychology only. It never uses P&L.",
+        how: "Built from five parts — emotional, discipline, recovery, self-awareness and journaling — with six levels from Rookie Mind to Mind Master, Mind Wins, and one weekly target. Unlocks after 3 journaled days, on every plan.",
+        problem: "Traders judge themselves by P&L, which rewards lucky trades and punishes good ones.",
+        benefit: "Gives you a score for the behaviour you can actually control.",
+      },
+      {
+        id: "leak-scan",
+        name: "AI Leak Scan (free)",
+        what: "Upload last month's P&L screenshots and see what emotions cost you in money.",
+        how: "Up to 10 screenshots, one scan every 30 days, and it needs 5 trades. Everyone sees the total; Pro and Elite see what each leak cost.",
+        problem: "Most traders have never put a number on what FOMO or revenge trading costs them.",
+        benefit: "Your first leak, in money, before you have journaled a single day.",
+      },
+      {
+        id: "tilt-guard",
+        name: "Tilt Guard (Pro)",
+        what: "After two losses in a row, shows what your next trade usually did the last five times.",
+        how: "Needs 3 past losing streaks (otherwise a general warning). Up to 3 a day per market.",
+        problem: "The trade after two losses is where tilt happens.",
+        benefit: "A calm check from your own history at the exact moment it matters.",
+      },
       {
         id: "psychology-analytics",
         name: "Psychology analytics",
@@ -344,6 +401,22 @@ export const featurePillars: readonly FeaturePillar[] = [
         benefit: "Lets you ask questions about your own recorded trading. Answers never invent numbers, never give signals, and end with one concrete action.",
         screen: SCREENS.coach,
       },
+      {
+        id: "loss-debrief",
+        name: "AI Loss Debrief (Pro)",
+        what: "Two lines on every losing trade: why it happened, and what to do next.",
+        how: "Shown in the “Logged” sheet after a losing trade. Pro 15 a day, Elite 25 a day; after that a simpler debrief is built from your own numbers.",
+        problem: "A losing trade is the moment a lesson is most likely to be skipped.",
+        benefit: "Every loss ends with one concrete next step.",
+      },
+      {
+        id: "pre-market-plan",
+        name: "AI Pre-market Plan (Pro)",
+        what: "Each morning, what to avoid today and three rules — built from your own losses.",
+        how: "Made the first time Home opens each day, once per market. Needs 15 trades in the last 60 days. Code finds the patterns; the AI only phrases them.",
+        problem: "Sessions start without a plan for the mistakes you already know you make.",
+        benefit: "Starts the day with your own leaks in front of you.",
+      },
     ],
   },
   {
@@ -360,7 +433,7 @@ export const featurePillars: readonly FeaturePillar[] = [
         id: "missions",
         name: "Missions",
         what: "Goals across risk, discipline, psychology, journaling and strategy — for example Stop Loss on Every Trade, No Revenge Trades or a 14-day journal streak.",
-        how: "Up to three missions at a time. Progress updates automatically from your trades, reflections and weekly reports; recommendations target your weakest area. Some missions require Pro.",
+        how: "Up to three missions at a time. Progress updates automatically from your trades (including screenshot batches and Indian trades), reflections and weekly reports; recommendations target your weakest area. Free and Starter get the basic set of 8, Pro all 21, Elite all 21 plus your own missions.",
         problem: "“Be more disciplined” is not something you can practise.",
         benefit: "Turns improvement into specific, trackable behaviours.",
       },
@@ -404,13 +477,46 @@ export const featurePillars: readonly FeaturePillar[] = [
         problem: "Good routines are forgotten on busy days.",
         benefit: "Keeps useful routines visible.",
       },
+      {
+        id: "report-card",
+        name: "Report Card (Starter)",
+        what: "A one-page image of your month in one market, ready to keep or share.",
+        how: "Generated for each finished month.",
+        problem: "A month of trading blurs together without a summary.",
+        benefit: "A clear monthly snapshot of your discipline.",
+      },
+      {
+        id: "monthly-review",
+        name: "Monthly review and Coach Letter (Elite)",
+        what: "Your finished month against the month before, what emotions cost, and a personal letter with one focus for next month.",
+        how: "One per finished month per market. Every number must come from the month's facts, otherwise a plain fallback is shown. PDF download.",
+        problem: "Monthly reflection is the review traders skip most.",
+        benefit: "A coach's read of your month, grounded in your own numbers.",
+      },
+      {
+        id: "discipline-programme",
+        name: "30-Day Discipline Programme (Elite)",
+        what: "Four guided weeks of discipline.",
+        how: "Nothing to tick: saved trades and reflections count by themselves. Missing a day never resets progress. Finishing earns the 30-Day Discipline badge.",
+        problem: "Habits fade without structure.",
+        benefit: "A guided month that turns rules into routine.",
+      },
+      {
+        id: "mentor-share",
+        name: "Mentor Share (Elite)",
+        what: "A read-only link for your mentor: the last 90 days, up to 100 trades and the last 4 weekly reports.",
+        how: "Links last 7, 30 or 90 days; up to 3 at once; turn one off any time.",
+        problem: "Mentors cannot coach what they cannot see.",
+        benefit: "Your mentor sees your real record without access to your account.",
+      },
     ],
   },
 ];
 
 /** Blueprint §4: supporting capabilities — present, but not the main story. */
 export const supportingCapabilities = [
-  ["Guided onboarding", "Market, trading style, a seeded first setup and a first trade — resumable, skippable and replayable."],
+  ["Guided onboarding", "Market, about you, your first trade, a free Leak Scan and your first leak — resumable, skippable and replayable."],
+  ["“How it works” guides", "A guide on 19 features, a one-time “New here?” hint, and a Help article for each."],
   ["Settings and profile", "Account, market, reminders and subscription in one place."],
   ["Help and support", "A help centre, a support assistant that finds help articles, support tickets, WhatsApp contact and feedback."],
   ["Account deletion", "Permanently delete your account and all its data from inside the app."],

@@ -11,9 +11,9 @@ import { faqItems } from "@/data/faq";
 import { pageGraph, pageMeta } from "@/lib/page-meta";
 
 const path = "/faq";
-const title = "FAQ — Screenshot Journal, Markets, AI Coach, Pricing | Edgecipline";
+const title = "FAQ — AI Discipline Coach, Mind Score, Markets, Plans | Edgecipline";
 const description =
-  "Answers about Edgecipline: what it is, Forex and Indian market support, screenshot extraction and manual entry, the AI Coach and Trading DNA, signals vs coaching, privacy, the free plan and launch timing.";
+  "Answers about Edgecipline, the AI Discipline Coach: what it is, Mind Score and Leak Scan, Forex and Indian market support, screenshot logging, the AI Coach and Trading DNA, signals vs coaching, privacy, the four plans and launch timing.";
 
 export const metadata = pageMeta({ path, title, description });
 
@@ -44,6 +44,17 @@ export default function FaqPage() {
         lede={<p>What Edgecipline is, which markets and brokers it supports, how extraction and the AI Coach work, what it will never do, and what it costs.</p>}
         ctas={false}
         chips={[`${faqItems.length} answers`, "Search or filter by topic"]}
+        aside={
+          <div className={p.asideCard}>
+            <p className={p.asideKicker}>Most asked</p>
+            <ul className={p.askList}>
+              {["what-is-edgecipline", "signals", "free-plan", "how-much-does-it-cost", "mind-score", "when-will-it-launch"]
+                .map((id) => faqItems.find((f) => f.id === id))
+                .filter((f): f is (typeof faqItems)[number] => !!f)
+                .map((f) => <li key={f.id}><a href={`#${f.id}`}>{f.q}<span aria-hidden="true">→</span></a></li>)}
+            </ul>
+          </div>
+        }
       />
 
       <section className={`${s.section} ${s.ink2}`} id="questions" aria-label="All questions" style={{ paddingTop: 32 }}>

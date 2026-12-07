@@ -7,7 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return ogCard({
     eyebrow: "Indian Markets",
-    title: "Indian stocks and F&O, journaled the way you trade them",
+    title: "An AI discipline coach for Indian stocks and F&O",
     lede: "CE/PE, strike, expiry, lot size — and rupee P&L with brokerage, STT and taxes.",
   });
 }

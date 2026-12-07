@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -44,9 +43,6 @@ export function PageHero({
 }) {
   return (
     <section className={`${s.hero} ${p.pageHero}`} id="top" aria-labelledby="page-title">
-      <div className={s.heroTextureWrap} data-anim="hero-texture" aria-hidden="true">
-        <Image className={s.heroTexture} src="/home/hero_editorial_trace_4k.png" alt="" fill sizes="(max-width: 900px) 100vw, 1440px" quality={55} fetchPriority="low" />
-      </div>
       <div className={`${s.wrap} ${aside ? p.heroSplit : ""}`}>
         <div className={p.heroCopy}>
           <p className={s.label} data-anim="hero-fade">

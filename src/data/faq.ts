@@ -3,8 +3,9 @@
  * is; supported markets; screenshot extraction; manual entry; AI Coach;
  * Trading DNA; signals vs coaching; privacy; the free plan; launch timing.
  *
- * Facts follow PRD v3.0. The trial is retired; plans are Free and Pro. No
- * claim of public availability before launch.
+ * Facts follow PRD v4.0. Plans are Free, Starter, Pro and Elite. No trial.
+ * No claim of public availability before launch. Positioning: AI discipline
+ * coach first; the journal is how the coach is fed.
  */
 
 import { LAUNCH_STATUS, PRODUCT_DEFINITION } from "./brand";
@@ -62,7 +63,7 @@ export const faqItems: readonly FaqItem[] = [
     id: "how-is-it-different",
     category: "About Edgecipline",
     q: "How is it different from a spreadsheet or a P&L tracker?",
-    a: "A spreadsheet records what happened. Edgecipline fills the journal from your screenshots, records why you took each trade (entry basis, mood, confidence, emotions, rules followed), and connects those to your results — then turns the patterns into coaching, missions and routines.",
+    a: "A spreadsheet records what happened. Edgecipline is a coach: it logs trades from your screenshots, records why you took each trade (entry basis, mood, confidence, emotions, rules followed), and connects those to your results — then turns the patterns into coaching, missions and routines.",
   },
 
   // ── Markets ───────────────────────────────────────────────────────────────
@@ -88,7 +89,7 @@ export const faqItems: readonly FaqItem[] = [
     id: "both-markets",
     category: "Markets",
     q: "I trade both Forex and Indian markets. Do they mix?",
-    a: "No. Each market keeps its own journal, analytics and free-trade quota. You switch between them with one market switcher.",
+    a: "No. Each market keeps its own journal and analytics. You switch between them with one market switcher.",
   },
 
   // ── Capturing trades ──────────────────────────────────────────────────────
@@ -102,13 +103,13 @@ export const faqItems: readonly FaqItem[] = [
     id: "extraction-fails",
     category: "Capturing trades",
     q: "What if extraction fails or I upload the wrong image?",
-    a: "Images that are not trade screenshots are rejected without saving anything or using your quota, and a failed extraction never uses quota either. You get a plain message that says what failed, and you can retry.",
+    a: "Images that are not trade screenshots are rejected without saving anything or using an AI read, and a failed extraction never uses one either. You get a plain message that says what failed, and you can retry.",
   },
   {
     id: "manual-entry",
     category: "Capturing trades",
     q: "Can I enter trades manually?",
-    a: "Yes. Manual entry records the same trade fields, psychology fields and setup checklist when you don't have a screenshot.",
+    a: "Yes. Quick log records a trade in five taps — instrument, long or short, result, one emotion and “followed my plan?” — and the full form records every trade and psychology field. Logging is never paywalled on any plan.",
   },
   {
     id: "broker-sync",
@@ -122,7 +123,7 @@ export const faqItems: readonly FaqItem[] = [
     id: "ai-coach",
     category: "AI Coach and insights",
     q: "What does the AI Coach do?",
-    a: "It answers questions about your own trading, grounded in your recent trades, streaks, reflections, latest weekly report, analytics, psychology and Trading DNA. It never invents numbers, never gives signals, and ends each answer with one concrete action. The Free plan includes 5 questions per week; a question is not counted if the answer fails.",
+    a: "It answers questions about your own trading, grounded in your recent trades, streaks, reflections, latest weekly report, analytics, psychology and Trading DNA. It never invents numbers, never gives signals, and ends each answer with one concrete action. Free includes 5 questions a week; Starter 10, Pro 40 and Elite 80 a day. A question is not counted if the answer fails.",
   },
   {
     id: "what-is-trading-dna",
@@ -140,7 +141,25 @@ export const faqItems: readonly FaqItem[] = [
     id: "missions-streaks-mentor",
     category: "AI Coach and insights",
     q: "What are Missions, Streaks and the Morning Mentor?",
-    a: "Missions are specific goals — like a stop loss on every trade or no revenge trades for 14 days — tracked automatically, up to three at a time. Streaks reward consistent journaling, checklist use and rule adherence. The Morning Mentor is a 07:00 IST message that sets your focus for the day.",
+    a: "Missions are specific goals — like a stop loss on every trade or no revenge trades for 14 days — tracked automatically, up to three at a time. Free and Starter get a basic set of 8, Pro all 21, and Elite can also write their own. Streaks reward consistent journaling, checklist use and rule adherence — a reflection or a planned day off keeps the streak. The Morning Mentor is a 07:00 IST message that sets your focus for the day.",
+  },
+  {
+    id: "mind-score",
+    category: "AI Coach and insights",
+    q: "What is the Mind Score?",
+    a: "A 0–100 score of your trading psychology — emotional control, discipline, recovery, self-awareness and journaling. It never uses P&L. It unlocks after 3 journaled days, has six levels from Rookie Mind to Mind Master, and is on every plan.",
+  },
+  {
+    id: "leak-scan",
+    category: "AI Coach and insights",
+    q: "What is the AI Leak Scan?",
+    a: "Upload last month's P&L screenshots (up to 10) and Edgecipline shows what emotions cost you in money. It is free, needs 5 trades, and runs once every 30 days. Everyone sees the total; Pro and Elite also see what each leak cost.",
+  },
+  {
+    id: "loss-debrief-premarket",
+    category: "AI Coach and insights",
+    q: "What are the AI Loss Debrief, Pre-market Plan and Tilt Guard?",
+    a: "Pro features built from your own trades. Loss Debrief adds two lines to every losing trade: why, and what next. Pre-market Plan gives you what to avoid today and three rules each morning. Tilt Guard shows, after two losses in a row, what your next trade usually did the last five times.",
   },
   {
     id: "insights-locked",
@@ -174,13 +193,13 @@ export const faqItems: readonly FaqItem[] = [
     id: "free-plan",
     category: "Pricing and launch",
     q: "Is there a free plan?",
-    a: "Yes. The Free plan includes 2 Forex and 2 Indian trades, lifetime — shared between screenshot uploads and manual entries — the full analytics on them, weekly reports, Trading DNA, and 5 AI Coach questions per week. There is no time-limited trial.",
+    a: "Yes, free for life. Log as many trades as you like (logging is never paywalled), with 10 AI screenshot reads a month, 5 AI Coach questions a week, a free AI Leak Scan, analytics, Mind Score, streaks and reflections. There is no time-limited trial.",
   },
   {
     id: "how-much-does-it-cost",
     category: "Pricing and launch",
-    q: "How much does Pro cost?",
-    a: "₹349 for 1 month, ₹899 for 3 months (about ₹300 a month) or ₹1,499 for 6 months (about ₹250 a month). Pro removes the trade limit and the weekly coach quota and unlocks Pro-only missions. Plans become available at public launch.",
+    q: "How much do the paid plans cost?",
+    a: "Starter is ₹349, Pro ₹699 and Elite ₹999, each for 30 days. Starter builds the habit (more AI reads and coach questions, a monthly Report Card); Pro finds and fixes leaks (P&L without mistakes, Tilt Guard, Loss Debrief, Pre-market Plan, all 21 missions); Elite adds a Monthly review, Coach Letter, 30-Day Discipline Programme, Mentor Share, PDF export and priority support. Every plan uses the same AI models and quality. Plans become available at public launch.",
   },
   {
     id: "when-will-it-launch",

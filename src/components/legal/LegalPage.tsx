@@ -31,6 +31,16 @@ export function LegalPage({ doc, graph }: { doc: LegalDoc; graph: string }) {
         lede={<p>{doc.description}</p>}
         ctas={false}
         chips={[`Last updated: ${doc.updated}`]}
+        aside={
+          <div className={p.asideCard}>
+            <p className={p.asideKicker}>At a glance</p>
+            <ul className={p.factRow}>
+              <li><strong>{headings.length}</strong>Sections</li>
+              <li><strong>{doc.updated}</strong>Last updated</li>
+            </ul>
+            <p className={p.asideNote}>Questions about this page? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+          </div>
+        }
       />
       <section className={`${s.section} ${s.paper}`} aria-label={doc.title}>
         <div className={`${s.wrap} ${p.proseLayout}`}>

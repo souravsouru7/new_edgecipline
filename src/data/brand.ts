@@ -54,13 +54,21 @@ export const LEGAL_NAME = "Edgecipline Private Limited";
  */
 export const FOUNDING_YEAR = "2026";
 
+/**
+ * When the marketing content last changed in substance (PRD v4.0 refresh and
+ * redesign). Feeds the sitemap's lastModified and dateModified in structured
+ * data, so crawlers and answer engines see real freshness. Update it only when
+ * page content actually changes.
+ */
+export const CONTENT_UPDATED = "2026-12-07";
+
 /** All-caps wordmark, the spaced forms, and the product variants people type. */
 export const BRAND_ALTERNATE_NAMES = [
   "EDGECIPLINE",
   "Edge Cipline",
   "Edge-cipline",
   "Edgecipline App",
-  "Edgecipline Trading Journal",
+  "Edgecipline AI Discipline Coach",
 ];
 
 /** WebSite alternates feed Google's "site name" — keep them short. */
@@ -71,11 +79,11 @@ export const SITE_ALTERNATE_NAMES = ["EDGECIPLINE", "edgecipline.com"];
  * it reads as a proper noun rather than a query to spell-correct.
  */
 export const SITE_TITLE =
-  "Edgecipline | AI Trading Journal for Forex & Indian Traders";
+  "Edgecipline | AI Discipline Coach for Forex & Indian Traders";
 
 /** Shown on the home page, in OG tags and as the WebSite description. */
 export const SITE_DESCRIPTION =
-  "Edgecipline is an AI trading journal for Forex and Indian market traders. Screenshot a trade and the AI fills in the journal entry. Official launch coming soon.";
+  "Edgecipline is the AI Discipline Coach for Forex and Indian market traders. Just screenshot your broker — your coach logs the trade, shows what your emotions cost you, and tells you what to fix next. Official launch coming soon.";
 
 /**
  * Launch status, as confirmed by the owner. The web app is ready; Android is
@@ -97,10 +105,10 @@ export const LAUNCH_STATUS =
  */
 export const BRAND_SLOGAN = "Discipline Over Emotion";
 
-/** PRD v3.0 §1.3 sign-off. */
+/** PRD v4.0 §1.3 sign-off. */
 export const BRAND_SIGNOFF = "Edgecipline. Trade with discipline.";
 
-/** PRD v3.0 §1.1 one-line definition, verbatim. */
+/** PRD v4.0 §1.1 one-line definition, verbatim. */
 export const PRODUCT_DEFINITION =
   "Edgecipline is an AI discipline coach for retail traders. It builds your trading journal from broker screenshots, then shows you — with your own data — what makes you money, what costs you money, and what to do next.";
 
