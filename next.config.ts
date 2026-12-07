@@ -85,6 +85,26 @@ const nextConfig: NextConfig = {
       { source: "/feed.xml", destination: "/", permanent: true },
       { source: "/founders", destination: "/about", permanent: true },
       { source: "/founders/:slug*", destination: "/about", permanent: true },
+      // Common old or guessed URLs that Search Console reported as 404
+      // ("Excluded by noindex"). Send each to the page a visitor wanted.
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/about-us", destination: "/about", permanent: true },
+      { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/plans", destination: "/pricing", permanent: true },
+      { source: "/price", destination: "/pricing", permanent: true },
+      { source: "/feature", destination: "/features", permanent: true },
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/terms-of-service", destination: "/terms", permanent: true },
+      { source: "/terms-and-conditions", destination: "/terms", permanent: true },
+      { source: "/indian-market", destination: "/indian-markets", permanent: true },
+      { source: "/india", destination: "/indian-markets", permanent: true },
+      // Sign-up style URLs open the launch-updates form on the homepage.
+      { source: "/waitlist", destination: "/#waitlist", permanent: false },
+      { source: "/signup", destination: "/#waitlist", permanent: false },
+      { source: "/sign-up", destination: "/#waitlist", permanent: false },
+      { source: "/register", destination: "/#waitlist", permanent: false },
+      { source: "/join", destination: "/#waitlist", permanent: false },
     ];
   },
 
