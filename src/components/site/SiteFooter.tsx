@@ -9,7 +9,7 @@ import s from "./site.module.css";
 const groups = [
   ["Product", [["Features", "/features"], ["How It Works", "/how-it-works"], ["Pricing", "/pricing"]]],
   ["Markets", [["Forex", "/forex"], ["Indian Markets", "/indian-markets"]]],
-  ["Company", [["About", "/about"], ["FAQ", "/faq"], ["Contact & Support", "/contact"]]],
+  ["Company", [["About", "/about"], ["Founders", "/founders"], ["FAQ", "/faq"], ["Contact & Support", "/contact"]]],
   ["Legal", [["Privacy Policy", "/privacy"], ["Terms & Conditions", "/terms"], ["Account deletion", "/delete-account"]]],
 ] as const;
 

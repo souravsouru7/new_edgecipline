@@ -7,6 +7,7 @@
 import {
   BRAND_ETYMOLOGY, CONTACT_EMAIL, CONTENT_UPDATED, FOUNDING_YEAR, HEADQUARTERS_DISPLAY, LAUNCH_STATUS, LEGAL_NAME, PRODUCT_DEFINITION, SITE_URL,
 } from "./brand";
+import { FOUNDERS_STATEMENT } from "./founders";
 
 export const INTRO =
   "Retail traders know they should journal, but most do not do it consistently. Edgecipline removes the journaling friction and turns the journal into coaching.";
@@ -59,11 +60,8 @@ export const voice = [
   "On this website: only real app screens and documented product facts. No customer counts, ratings, reviews, testimonials or sample statistics.",
 ] as const;
 
-/** The company's two founders and what each leads. */
-export const founders = [
-  { name: "Sourav R", role: "Co-Founder — Product, Technology and Strategy" },
-  { name: "Munavvir TP", role: "Co-Founder — Operations, Administration and People" },
-] as const;
+/** The company's two founders: defined once in ./founders.ts. */
+export { founders } from "./founders";
 
 export const launchStatus = {
   eyebrow: "Public launch coming soon",
@@ -88,7 +86,7 @@ export const factSheet: readonly (readonly [string, string])[] = [
   ["Platforms", "Web, Android and iOS."],
   ["Launch status", LAUNCH_STATUS],
   ["Company", `${LEGAL_NAME}, ${HEADQUARTERS_DISPLAY}. Founded ${FOUNDING_YEAR}.`],
-  ["Founders", "Sourav R (Co-Founder, Product, Technology and Strategy) and Munavvir TP (Co-Founder, Operations, Administration and People)."],
+  ["Founders", FOUNDERS_STATEMENT],
   ["The name", BRAND_ETYMOLOGY],
   ["Website and contact", `${SITE_URL.replace(/^https?:\/\//, "")} · ${CONTACT_EMAIL}`],
   ["Facts last updated", CONTENT_UPDATED],

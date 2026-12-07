@@ -35,7 +35,7 @@ import {
   absoluteUrl,
   jsonLd,
 } from "@/data/brand";
-import { founders } from "@/data/about";
+import { founders, personId, personNodes } from "@/data/founders";
 import "./globals.css";
 // The marketing site's canvas, shared tokens, Lenis rules and the waitlist
 // dialog. Page styling lives in the CSS Modules under components/site/.
@@ -130,7 +130,7 @@ export const viewport: Viewport = {
  * This is the piece the site was missing entirely, and the reason a coined
  * brand name gets treated as a typo: nothing told search engines that
  * Edgecipline is a named thing with a canonical URL, a logo and official
- * profiles. Four nodes, each with a stable `@id` that every page references
+ * profiles. Each node has a stable `@id` that every page references
  * instead of declaring its own anonymous copy:
  *
  *   Organization  the company, with sameAs pointing at the real profiles
@@ -139,6 +139,9 @@ export const viewport: Viewport = {
  *                 description — "a portmanteau of Edge and discipline… not a
  *                 misspelling" — which is the honest way to state this
  *   SoftwareApplication  the product
+ *   Person ×2     the co-founders (src/data/founders.ts), linked to the
+ *                 Organization by `founder` / `worksFor` and to their
+ *                 /founders/<slug> profile pages by `url` and `@id`
  *
  * Deliberately absent: `aggregateRating`, `review` and `offers`. There are no
  * ratings to report and no public checkout on this site, and inventing either is both a policy
@@ -166,7 +169,9 @@ const siteGraph = {
       publishingPrinciples: absoluteUrl("/about#principles"),
       description: SITE_DESCRIPTION,
       foundingDate: FOUNDING_YEAR,
-      founder: founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role.replace(/^Co-Founder — /, "Co-Founder, ") })),
+      // Both co-founders, by the same @id their profile pages use. The full
+      // Person nodes are defined once, at the end of this graph.
+      founder: founders.map((f) => ({ "@id": personId(f) })),
       numberOfEmployees: { "@type": "QuantitativeValue", minValue: 2 },
       knowsAbout: ["Trading psychology", "Trading discipline", "Trading journals", "Forex trading", "Indian F&O options trading", "AI coaching"],
       address: { "@type": "PostalAddress", ...HEADQUARTERS },
@@ -245,6 +250,8 @@ const siteGraph = {
         "Morning Mentor, evening reflection, weekly reports, Report Card, Monthly review and Coach Letter",
       ],
     },
+    // The two co-founders. Each profile page's ProfilePage points here by @id.
+    ...personNodes(ORGANIZATION_ID, absoluteUrl),
   ],
 };
 

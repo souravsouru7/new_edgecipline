@@ -239,7 +239,19 @@ export const faqItems: readonly FaqItem[] = [
     id: "who-are-the-founders",
     category: "Company",
     q: "Who are the founders of Edgecipline?",
-    a: "Edgecipline was founded by Sourav R, who leads product, technology and strategy, and Munavvir TP, who leads operations, administration and people.",
+    a: "Edgecipline was founded by Sourav R and Munavvir TP, the two co-founders of Edgecipline Private Limited. Sourav R is Co-Founder – Product & Technology and leads product, technology and strategy. Munavvir TP is Co-Founder – Operations & People and leads operations, administration and people. Both founders have profiles at edgecipline.com/founders.",
+  },
+  {
+    id: "who-is-sourav-r",
+    category: "Company",
+    q: "Who is Sourav R of Edgecipline?",
+    a: "Sourav R is a co-founder of Edgecipline Private Limited and its Co-Founder – Product & Technology. He leads product, technology and strategy: the product roadmap, the software architecture behind AI screenshot extraction and the Trading DNA engine, business planning and product execution.",
+  },
+  {
+    id: "who-is-munavvir-tp",
+    category: "Company",
+    q: "Who is Munavvir TP of Edgecipline?",
+    a: "Munavvir TP is a co-founder of Edgecipline Private Limited and its Co-Founder – Operations & People. He leads operations, administration and people — business operations, internal processes, documentation and reporting, people coordination and client communication — and brings more than seven years of operations, administration and HR experience across India and the UAE.",
   },
   {
     id: "which-company",

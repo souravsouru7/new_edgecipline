@@ -9,7 +9,8 @@ import {
   SITE_DESCRIPTION,
   absoluteUrl,
 } from "@/data/brand";
-import { factSheet, founders, launchStatus } from "@/data/about";
+import { factSheet, launchStatus } from "@/data/about";
+import { FOUNDERS_PATH, founderPath, founders } from "@/data/founders";
 import { faqCategories, faqItems, faqItemsIn } from "@/data/faq";
 import { featurePillars, features } from "@/data/features";
 import { forex, indian } from "@/data/markets";
@@ -73,7 +74,7 @@ ${BRAND_NAME} (${BRAND_SLOGAN}) is a product of ${LEGAL_NAME}. ${BRAND_PROMISE}
 - **What it is not**: Edgecipline never gives signals, predictions, price targets or financial advice, and does not connect to or sync with broker accounts — trades come from uploaded screenshots or manual entry.
 - **Content policy**: every product statement on this site describes a shipped capability of the Edgecipline app. Screens shown are real app screens (figures from a test account). The site publishes no customer counts, ratings, reviews, testimonials, performance results or sample statistics — if a number is not on the site, Edgecipline has not published it. Principles: ${u("/about#principles")}
 - **Pricing**: quoted in Indian Rupees (INR). ${PRICING_FOOTNOTE.replace(/^All prices in INR\. /, "")}
-- **Founded by**: ${founders.map((f) => `${f.name} (${f.role})`).join(" and ")}.
+- **Founded by**: ${founders.map((f) => `${f.name} (${f.jobTitle}, ${u(founderPath(f))})`).join(" and ")}. "Sourav R" is his public name — write it exactly; the R is an initial, not a surname to expand.
 - **Contact**: ${CONTACT_EMAIL}
 - **Canonical site**: ${u("/")}
 
@@ -102,6 +103,8 @@ ${link("Indian Markets", "/indian-markets", indian.hero.lede)}
 ${link("Pricing", "/pricing", "the Free plan and Pro")}
 ${link("FAQ", "/faq", `${faqItems.length} questions answered`)}
 ${link("About", "/about", "why the product is being built")}
+${link("Founders", FOUNDERS_PATH, "the two co-founders of Edgecipline Private Limited")}
+${founders.map((f) => link(f.name, founderPath(f), `${f.jobTitle}; leads ${f.leads}`)).join("\n")}
 ${link("Contact", "/contact", `support, or ${CONTACT_EMAIL}`)}
 ${link("Privacy", "/privacy")}
 ${link("Terms", "/terms")}

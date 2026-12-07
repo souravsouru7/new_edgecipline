@@ -78,13 +78,12 @@ const nextConfig: NextConfig = {
       // The 3D "story" page was retired in the site redesign; its job —
       // explaining the product end to end — now belongs to /how-it-works.
       { source: "/story", destination: "/how-it-works", permanent: true },
-      // Blog and founder pages were removed with the old site content; send
-      // their indexed URLs somewhere useful instead of a 404.
+      // Blog pages were removed with the old site content; send their indexed
+      // URLs somewhere useful instead of a 404. (/founders and
+      // /founders/<slug> are live pages again — do not redirect them.)
       { source: "/blog", destination: "/", permanent: true },
       { source: "/blog/:slug*", destination: "/", permanent: true },
       { source: "/feed.xml", destination: "/", permanent: true },
-      { source: "/founders", destination: "/about", permanent: true },
-      { source: "/founders/:slug*", destination: "/about", permanent: true },
       // Common old or guessed URLs that Search Console reported as 404
       // ("Excluded by noindex"). Send each to the page a visitor wanted.
       { source: "/home", destination: "/", permanent: true },

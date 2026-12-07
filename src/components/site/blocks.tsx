@@ -28,7 +28,10 @@ export function PageHero({
   secondary,
   aside,
   chips,
+  crumbs,
 }: {
+  /** Visible breadcrumb trail above the label: [name, href?][]. */
+  crumbs?: readonly (readonly [string, string?])[];
   n?: string;
   label: string;
   title: Title;
@@ -45,6 +48,15 @@ export function PageHero({
     <section className={`${s.hero} ${p.pageHero}`} id="top" aria-labelledby="page-title">
       <div className={`${s.wrap} ${aside ? p.heroSplit : ""}`}>
         <div className={p.heroCopy}>
+          {crumbs && (
+            <nav aria-label="Breadcrumb">
+              <ol className={p.crumbs}>
+                {crumbs.map(([name, href]) => (
+                  <li key={name}>{href ? <Link href={href}>{name}</Link> : <span aria-current="page">{name}</span>}</li>
+                ))}
+              </ol>
+            </nav>
+          )}
           <p className={s.label} data-anim="hero-fade">
             <span className={s.labelNum}>§{n}</span>
             <span className={s.labelRule} aria-hidden="true" />

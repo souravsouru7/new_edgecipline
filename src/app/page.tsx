@@ -14,6 +14,7 @@ import {
   jsonLd,
 } from "@/data/brand";
 import { features } from "@/data/features";
+import { founders, personId } from "@/data/founders";
 import { homeFaq, introFlow } from "@/data/home";
 
 export const metadata: Metadata = {
@@ -46,7 +47,7 @@ const homeGraph = {
       description: SITE_DESCRIPTION,
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": ORGANIZATION_ID },
-      mentions: [{ "@id": BRAND_ID }, { "@id": SOFTWARE_ID }],
+      mentions: [{ "@id": BRAND_ID }, { "@id": SOFTWARE_ID }, ...founders.map((f) => ({ "@id": personId(f) }))],
       dateModified: CONTENT_UPDATED,
       inLanguage: "en-IN",
       primaryImageOfPage: {

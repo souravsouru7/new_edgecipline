@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { CONTENT_UPDATED, absoluteUrl } from "@/data/brand";
+import { FOUNDERS_PATH, founderPath, founders } from "@/data/founders";
 import { legalDateModified, legalDocs } from "@/data/legal";
 
 /**
@@ -51,7 +52,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: at("/forex"), lastModified: updated, priority: 0.8, changeFrequency: "monthly", images: [at("/forex/opengraph-image")] },
     { url: at("/indian-markets"), lastModified: updated, priority: 0.8, changeFrequency: "monthly", images: [at("/indian-markets/opengraph-image")] },
     { url: at("/pricing"), lastModified: updated, priority: 0.8, changeFrequency: "monthly", images: [at("/pricing/opengraph-image")] },
-    { url: at("/about"), lastModified: updated, priority: 0.6, changeFrequency: "yearly" },
+    { url: at("/about"), lastModified: updated, priority: 0.6, changeFrequency: "yearly", images: [at("/about/opengraph-image")] },
+    {
+      url: at(FOUNDERS_PATH), lastModified: updated, priority: 0.6, changeFrequency: "yearly",
+      images: founders.map((f) => at(f.image.src)),
+    },
+    ...founders.map((f) => ({
+      url: at(founderPath(f)),
+      lastModified: updated,
+      priority: 0.6,
+      changeFrequency: "yearly" as const,
+      images: [at(f.image.src)],
+    })),
     { url: at("/faq"), lastModified: updated, priority: 0.6, changeFrequency: "monthly" },
     { url: at("/contact"), lastModified: updated, priority: 0.5, changeFrequency: "yearly" },
     ...legalDocs.map((doc) => ({
